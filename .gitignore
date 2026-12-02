@@ -1,0 +1,15 @@
+﻿# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Secrets
+.env
+# IDE
+.vscode/
+.idea/
+# Données et logs locaux
+*.log
+data/
+airflow/logs/
+mlruns/
