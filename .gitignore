@@ -1,15 +1,34 @@
 ﻿# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 .venv/
 venv/
+
 # Secrets
 .env
+.env.*
+!.env.example
+
 # IDE
 .vscode/
 .idea/
-# Données et logs locaux
-*.log
-data/
+
+# Airflow
 airflow/logs/
+airflow/__pycache__/
+
+# Logs and generated data
+*.log
+*.tmp
+data/*
+!data/.gitkeep
 mlruns/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local backup and obsolete files
+docker-compose-backup.yml
+requirement.txt
