@@ -128,6 +128,52 @@ INSERT_PROCESSED = """
     ON CONFLICT (sensor_id, event_ts) DO NOTHING
 """
 
+UPSERT_PROGRESS = """
+    INSERT INTO stream_progress (consumer_name, last_event_ts, last_heartbeat, messages_processed)
+    VALUES (%s, %s, %s, %s)
+    ON CONFLICT (consumer_name) DO UPDATE SET
+        last_event_ts      = GREATEST(stream_progress.last_event_ts, EXCLUDED.last_event_ts),
+        last_heartbeat     = EXCLUDED.last_heartbeat,
+        messages_processed = stream_progress.messages_processed + EXCLUDED.messages_processed
+"""
+INSERT_METRICS = """
+    INSERT INTO pipeline_metrics (pipeline, window_start, window_end, nb_messages, nb_invalid,
+                                  nb_anomalies, avg_latency_ms, p95_latency_ms, status)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+"""
+HEARTBEAT_PERIOD = timedelta(seconds=15)   # heartbeat même sans messages
+METRICS_PERIOD = timedelta(seconds=60)     # une ligne pipeline_metrics par minute
+
+
+class MetricsWindow:
+    """Accumule les métriques DataOps et les écrit dans pipeline_metrics toutes les 60 s."""
+
+    def __init__(self, start: datetime):
+        self.reset(start)
+
+    def reset(self, start: datetime):
+        self.start = start
+        self.nb = self.invalid = self.anomalies = 0
+        self.latencies = []
+
+    def add(self, nb: int, invalid: int, latencies: list):
+        self.nb += nb
+        self.invalid += invalid
+        self.latencies.extend(latencies)
+
+    def flush_if_due(self, cur, now: datetime):
+        if now - self.start < METRICS_PERIOD:
+            return
+        if self.nb > 0:
+            lat = sorted(self.latencies)
+            avg = round(sum(lat) / len(lat), 1) if lat else None
+            p95 = round(lat[int(0.95 * (len(lat) - 1))], 1) if lat else None
+            cur.execute(INSERT_METRICS, ("streaming_consumer", self.start, now, self.nb,
+                                         self.invalid, self.anomalies, avg, p95, "success"))
+            log.info("Métriques : %d msg/min, latence moy %.0f ms, p95 %.0f ms",
+                     self.nb, avg or 0, p95 or 0)
+        self.reset(now)
+
 
 # ---------- Boucle principale ----------
 def main():
@@ -150,16 +196,27 @@ def main():
 
     log.info("Consumer démarré : %s -> PostgreSQL + %s (%d capteurs connus)", TOPIC_IN, TOPIC_OUT, len(known_sensors))
     total = total_invalid = 0
+    last_heartbeat = datetime.now(timezone.utc)
+    metrics = MetricsWindow(last_heartbeat)
 
     try:
         while True:
             msgs = consumer.consume(num_messages=args.batch, timeout=1.0)
+            now = datetime.now(timezone.utc)
+
+            # Pas de message : heartbeat périodique pour signaler que le consumer est vivant
             if not msgs:
+                if now - last_heartbeat >= HEARTBEAT_PERIOD:
+                    with conn:
+                        with conn.cursor() as cur:
+                            cur.execute(UPSERT_PROGRESS, (GROUP_ID, None, now, 0))
+                            metrics.flush_if_due(cur, now)
+                    last_heartbeat = now
                 continue
 
-            now = datetime.now(timezone.utc)
-            raw_rows, proc_rows, out_records = [], [], []
+            raw_rows, proc_rows, out_records, latencies = [], [], [], []
             batch_invalid = 0
+            max_ts = None
 
             for km in msgs:
                 if km.error():
@@ -182,6 +239,9 @@ def main():
                 if ts is None or sid is None:     # inutilisable : reste seulement en brut
                     batch_invalid += 1
                     continue
+
+                latencies.append((now - ts).total_seconds() * 1000)   # latence capteur -> consumer (ms)
+                max_ts = ts if max_ts is None or ts > max_ts else max_ts
 
                 is_valid = not errors
                 if is_valid:
@@ -208,13 +268,17 @@ def main():
                     "no2_avg_1h": means["no2"],
                 })
 
-            # Écriture en base (une transaction par lot)
+            # Écriture en base (une transaction par lot) + avancement + métriques
             with conn:
                 with conn.cursor() as cur:
                     if raw_rows:
                         execute_values(cur, INSERT_RAW, raw_rows)
                     if proc_rows:
                         execute_values(cur, INSERT_PROCESSED, proc_rows)
+                    cur.execute(UPSERT_PROGRESS, (GROUP_ID, max_ts, now, len(raw_rows)))
+                    metrics.add(len(raw_rows), batch_invalid, latencies)
+                    metrics.flush_if_due(cur, now)
+            last_heartbeat = now
 
             # Publication sur processed_data
             for rec in out_records:

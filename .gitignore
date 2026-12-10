@@ -13,3 +13,5 @@ venv/
 data/
 airflow/logs/
 mlruns/
+
+logs/
