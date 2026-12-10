@@ -300,3 +300,7 @@ def main():
         producer.flush(10)
         conn.close()
         log.info("Consumer arrêté. Total : %d messages traités.", total)
+
+
+if __name__ == "__main__":
+    main()

@@ -37,3 +37,40 @@
 | `pipeline_metrics` | consumer, batch | M4 (dashboard DataOps) |
 
 Schéma complet : `sql/01_schema.sql`
+## Pour M2 : Sensors Airflow (table `stream_progress`)
+
+Le consumer met à jour une ligne `consumer_name = 'phase1-consumer'` :
+- `last_event_ts` : timestamp du dernier message traité (avance seulement)
+- `last_heartbeat` : mis à jour après chaque lot, et toutes les 15 s même sans message
+- `messages_processed` : total cumulé
+
+**Fin du traitement streaming d'une période** (le consumer est vivant et a dépassé la fin de l'intervalle) :
+```python
+from airflow.providers.common.sql.sensors.sql import SqlSensor
+
+attendre_fin_streaming = SqlSensor(
+    task_id="attendre_fin_streaming",
+    conn_id="postgres_air_quality",
+    sql="""
+        SELECT COUNT(*) FROM stream_progress
+        WHERE consumer_name = 'phase1-consumer'
+          AND last_event_ts >= '{{ data_interval_end }}'
+          AND last_heartbeat > NOW() - INTERVAL '2 minutes'
+    """,
+    poke_interval=60, timeout=3600, mode="reschedule",
+)
+```
+
+**Disponibilité de nouvelles données** pour l'intervalle :
+```sql
+SELECT COUNT(*) FROM processed_measurements
+WHERE event_ts >= '{{ data_interval_start }}' AND event_ts < '{{ data_interval_end }}'
+```
+
+Connexion Airflow → PostgreSQL : base `air_quality`, utilisateur `aq_user` (voir `.env.example`).
+Hôte `postgres:5432` si Airflow est dans le même `docker-compose.yml`, sinon `host.docker.internal:5432`.
+
+## Pour M4 : métriques DataOps (table `pipeline_metrics`)
+
+Une ligne par minute pour `pipeline = 'streaming_consumer'` : `nb_messages`, `nb_invalid`, `nb_anomalies`,
+`avg_latency_ms` et `p95_latency_ms` (latence capteur → consumer). Mesuré en streaming : ~550 ms en moyenne, p95 ~890 ms.
