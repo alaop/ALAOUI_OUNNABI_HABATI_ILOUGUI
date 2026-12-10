@@ -74,3 +74,27 @@ Hôte `postgres:5432` si Airflow est dans le même `docker-compose.yml`, sinon `
 
 Une ligne par minute pour `pipeline = 'streaming_consumer'` : `nb_messages`, `nb_invalid`, `nb_anomalies`,
 `avg_latency_ms` et `p95_latency_ms` (latence capteur → consumer). Mesuré en streaming : ~550 ms en moyenne, p95 ~890 ms.
+
+## Pour M2 : batch quotidien (`streaming/daily_batch.py`)
+
+Agrège une journée UTC de `processed_measurements` (mesures valides) dans `daily_aggregates`
+(moyenne, min, max, nb de mesures et nb d'anomalies par capteur et par métrique).
+**Idempotent** : on peut relancer la même journée (DAG de backfill) sans créer de doublons.
+Chaque exécution ajoute une ligne `pipeline = 'daily_batch'` dans `pipeline_metrics` (`duration_ms`, `status`).
+
+Dans un DAG :
+```python
+from airflow.operators.bash import BashOperator
+
+batch_quotidien = BashOperator(
+    task_id="batch_quotidien",
+    bash_command="python /opt/project/streaming/daily_batch.py --date {{ ds }}",
+)
+```
+ou, si le dossier `streaming/` est dans le `PYTHONPATH` d'Airflow :
+```python
+from daily_batch import run_daily_aggregation
+PythonOperator(task_id="batch_quotidien", python_callable=run_daily_aggregation, op_args=["{{ ds }}"])
+```
+Variables d'environnement lues : `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
+Backfill en ligne de commande : `python streaming/daily_batch.py --start 2026-12-01 --end 2026-12-10`.

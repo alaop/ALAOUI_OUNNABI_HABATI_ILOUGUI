@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS pipeline_metrics (
     nb_anomalies    INTEGER,
     avg_latency_ms  REAL,
     p95_latency_ms  REAL,
+    duration_ms     REAL,                      -- durée d'exécution (batch)
     status          VARCHAR(20) NOT NULL DEFAULT 'success',
     recorded_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
