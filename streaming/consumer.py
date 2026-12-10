@@ -1,11 +1,12 @@
 """
-Consumer streaming (Phase 1 - KAN-12).
+Consumer streaming (Phase 1 - KAN-12, KAN-13, KAN-14).
 
 - Lit le topic Kafka `raw_data`
 - Valide chaque mesure (types, plages physiques, cohérence PM, timestamp)
 - Calcule les moyennes glissantes sur 1h par capteur
 - Écrit dans `raw_measurements` et `processed_measurements`
 - Publie les mesures traitées sur le topic `processed_data`
+- Détecte les anomalies (anomaly_rules.py) : table `anomalies` + topic `anomalies`
 
 Usage :
     python streaming/consumer.py
@@ -23,12 +24,15 @@ from confluent_kafka import Consumer, KafkaError, Producer
 from dotenv import load_dotenv
 from psycopg2.extras import Json, execute_values
 
+from anomaly_rules import AnomalyDetector
+
 # ---------- Configuration ----------
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
 TOPIC_IN = "raw_data"
 TOPIC_OUT = "processed_data"
+TOPIC_ANOMALIES = "anomalies"
 GROUP_ID = "phase1-consumer"
 PG_CONFIG = {
     "host": os.getenv("POSTGRES_HOST", "localhost"),
@@ -48,6 +52,7 @@ RANGES = {                      # plages physiquement possibles
 }
 AVG_METRICS = ["pm2_5", "pm10", "no2"]
 WINDOW = timedelta(hours=1)
+LATENCY_MAX_AGE = timedelta(minutes=10)   # au-delà : message historique (backfill), exclu de la latence
 
 
 # ---------- Validation ----------
@@ -127,6 +132,10 @@ INSERT_PROCESSED = """
     ) VALUES %s
     ON CONFLICT (sensor_id, event_ts) DO NOTHING
 """
+INSERT_ANOMALIES = """
+    INSERT INTO anomalies (sensor_id, event_ts, category, anomaly_type, metric, value, threshold, severity)
+    VALUES %s
+"""
 
 UPSERT_PROGRESS = """
     INSERT INTO stream_progress (consumer_name, last_event_ts, last_heartbeat, messages_processed)
@@ -156,9 +165,10 @@ class MetricsWindow:
         self.nb = self.invalid = self.anomalies = 0
         self.latencies = []
 
-    def add(self, nb: int, invalid: int, latencies: list):
+    def add(self, nb: int, invalid: int, latencies: list, anomalies: int = 0):
         self.nb += nb
         self.invalid += invalid
+        self.anomalies += anomalies
         self.latencies.extend(latencies)
 
     def flush_if_due(self, cur, now: datetime):
@@ -193,9 +203,10 @@ def main():
     consumer.subscribe([TOPIC_IN])
     producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP, "client.id": "phase1-consumer"})
     window = RollingWindow()
+    detector = AnomalyDetector()
 
     log.info("Consumer démarré : %s -> PostgreSQL + %s (%d capteurs connus)", TOPIC_IN, TOPIC_OUT, len(known_sensors))
-    total = total_invalid = 0
+    total = total_invalid = total_anomalies = 0
     last_heartbeat = datetime.now(timezone.utc)
     metrics = MetricsWindow(last_heartbeat)
 
@@ -215,6 +226,7 @@ def main():
                 continue
 
             raw_rows, proc_rows, out_records, latencies = [], [], [], []
+            anomaly_rows, anomaly_records = [], []
             batch_invalid = 0
             max_ts = None
 
@@ -240,22 +252,32 @@ def main():
                     batch_invalid += 1
                     continue
 
-                latencies.append((now - ts).total_seconds() * 1000)   # latence capteur -> consumer (ms)
+                if now - ts < LATENCY_MAX_AGE:
+                    latencies.append((now - ts).total_seconds() * 1000)   # latence capteur -> consumer (ms)
                 max_ts = ts if max_ts is None or ts > max_ts else max_ts
 
                 is_valid = not errors
+                prev_means, n_window = window.means(sid), len(window.data[sid])
                 if is_valid:
                     window.add(sid, ts, values)
                 else:
                     batch_invalid += 1
                 means = window.means(sid)
 
+                # Règles d'anomalies (KAN-13)
+                found = detector.detect(sid, ts, values, errors, prev_means, n_window)
+                is_anomaly = bool(found)
+                for a in found:
+                    anomaly_rows.append((a["sensor_id"], a["event_ts"], a["category"], a["anomaly_type"],
+                                         a["metric"], a["value"], a["threshold"], a["severity"]))
+                    anomaly_records.append({**a, "event_ts": ts.isoformat()})
+
                 proc_rows.append((
                     sid, ts, values["pm2_5"], values["pm10"], values["no2"], values["o3"],
                     values["temperature"], values["humidity"], msg.get("status"),
                     is_valid, errors or None,
                     means["pm2_5"], means["pm10"], means["no2"],
-                    False, now,
+                    is_anomaly, now,
                 ))
                 out_records.append({
                     "sensor_id": sid,
@@ -266,6 +288,7 @@ def main():
                     "pm2_5_avg_1h": means["pm2_5"],
                     "pm10_avg_1h": means["pm10"],
                     "no2_avg_1h": means["no2"],
+                    "is_anomaly": is_anomaly,
                 })
 
             # Écriture en base (une transaction par lot) + avancement + métriques
@@ -275,14 +298,18 @@ def main():
                         execute_values(cur, INSERT_RAW, raw_rows)
                     if proc_rows:
                         execute_values(cur, INSERT_PROCESSED, proc_rows)
+                    if anomaly_rows:
+                        execute_values(cur, INSERT_ANOMALIES, anomaly_rows)
                     cur.execute(UPSERT_PROGRESS, (GROUP_ID, max_ts, now, len(raw_rows)))
-                    metrics.add(len(raw_rows), batch_invalid, latencies)
+                    metrics.add(len(raw_rows), batch_invalid, latencies, len(anomaly_rows))
                     metrics.flush_if_due(cur, now)
             last_heartbeat = now
 
             # Publication sur processed_data
             for rec in out_records:
                 producer.produce(TOPIC_OUT, key=rec["sensor_id"], value=json.dumps(rec))
+            for rec in anomaly_records:
+                producer.produce(TOPIC_ANOMALIES, key=rec["sensor_id"], value=json.dumps(rec))
             producer.poll(0)
 
             # Offset validé seulement après l'écriture : aucun message perdu
@@ -290,8 +317,9 @@ def main():
 
             total += len(raw_rows)
             total_invalid += batch_invalid
-            log.info("Lot : %d messages (%d invalides) | total : %d (%d invalides)",
-                     len(raw_rows), batch_invalid, total, total_invalid)
+            total_anomalies += len(anomaly_rows)
+            log.info("Lot : %d messages (%d invalides, %d anomalies) | total : %d (%d invalides, %d anomalies)",
+                     len(raw_rows), batch_invalid, len(anomaly_rows), total, total_invalid, total_anomalies)
 
     except KeyboardInterrupt:
         log.info("Arrêt demandé (Ctrl+C)")
