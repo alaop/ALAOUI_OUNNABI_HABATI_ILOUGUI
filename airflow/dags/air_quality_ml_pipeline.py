@@ -15,6 +15,12 @@ import pendulum
 
 from airflow import DAG
 from airflow.exceptions import AirflowException
+
+from dataops_mlops_contract import (
+    database_fingerprint,
+    validate_dataops_context,
+    validate_kafka_observation,
+)
 from airflow.operators.python import PythonOperator
 
 from operators import MLflowTrackingOperator
@@ -153,6 +159,24 @@ def resolve_interval(
             "La date de debut doit preceder la date de fin."
         )
 
+    if "dataops_context" in configuration:
+
+        from dotenv import dotenv_values
+
+        if not Path(ENV_FILE).is_file():
+            raise AirflowException(
+                "Configuration PostgreSQL introuvable."
+            )
+
+        expected = database_fingerprint(
+            dotenv_values(ENV_FILE)
+        )
+
+        validate_dataops_context(
+            configuration,
+            expected,
+        )
+
     return start, end
 
 
@@ -166,6 +190,26 @@ def interval_end(configuration: dict) -> str:
 
 def current_git_commit() -> str:
     """Identifie le commit de reference du projet."""
+
+    configured_commit = os.getenv(
+        "DATAMLOPS_GIT_COMMIT"
+    )
+
+    if configured_commit is not None:
+
+        if (
+            len(configured_commit) != 40
+            or any(
+                char not in "0123456789abcdef"
+                for char in configured_commit
+            )
+        ):
+            raise AirflowException(
+                "Commit de reference configure invalide."
+            )
+
+        return configured_commit
+
 
     try:
 
