@@ -1,0 +1,19 @@
+# Environnement dedie a l'orchestration MLOps.
+# Configuration validee : Python 3.12 et Apache Airflow 2.10.5.
+#
+# Installation dans un environnement virtuel dedie :
+# python -m pip install -r airflow/requirements-mlops.txt
+#
+# Les traitements Machine Learning utilisent leur propre
+# environnement Python et leurs propres dependances.
+#
+# Les contraintes officielles fixent les versions compatibles
+# avec Apache Airflow et Python 3.12.
+
+--constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt
+
+apache-airflow==2.10.5
+
+# Dependances utilisees pour les tests automatises.
+pytest==8.3.4
+iniconfig==2.0.0
