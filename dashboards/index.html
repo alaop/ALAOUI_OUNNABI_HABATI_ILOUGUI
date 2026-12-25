@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirQuality | Monitoring</title>
+<style>
+:root{color-scheme:light;--navy:#101a30;--navy2:#142442;--ink:#17263f;--muted:#667a94;--muted2:#9aabc0;--primary:#2563eb;--primary-soft:#edf3ff;--teal:#0d9488;--teal-soft:#e5f6f2;--amber:#ba761c;--amber-soft:#fff3df;--bg:#f4f7fb;--white:#fff;--line:#e3eaf3;--shadow:0 3px 13px rgba(24,45,77,.04);--font:Inter,Manrope,"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #7ea4ff;outline-offset:3px}[hidden]{display:none!important}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}.sidebar{height:100vh;position:sticky;top:0;display:flex;flex-direction:column;isolation:isolate;background:radial-gradient(145% 80% at -30% 5%,#20375d,transparent 65%),var(--navy);padding:27px 17px 20px;color:white;overflow:hidden}.sidebar:after{content:"";position:absolute;left:-100px;bottom:-100px;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,#0d94882e,transparent 67%);pointer-events:none;z-index:-1}.brand{display:flex;align-items:center;gap:11px;padding:0 7px 34px}.brand-mark{width:41px;height:41px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#3f7be9,#0d9488);box-shadow:0 7px 20px #122b7d7a}.brand-mark .icon{width:25px;height:25px;stroke-width:1.9}.brand strong{font-size:20px;font-weight:730;display:block;line-height:1.2;letter-spacing:-.55px}.brand span{font-size:11px;color:#9bafcc;display:block;margin-top:2px}.nav-label{font-size:10.5px;color:#8295b2;text-transform:uppercase;letter-spacing:1.2px;font-weight:650;padding:0 10px 10px}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:11px;padding:11px 11px;text-decoration:none;border-radius:9px;color:#b1c1d9;font-size:13px;font-weight:550;transition:background .2s,color .2s}.nav a:hover,.nav a.active{background:#233b60;color:#fff}.nav a.active{box-shadow:inset 3px 0 #72a4ff}.nav a .icon{width:18px;height:18px}.nav a.active .icon{color:#a1c4ff}.side-foot{margin-top:auto;padding:14px 12px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}.side-foot strong{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px;color:#dae6f9}.side-foot small{display:block;margin:6px 0 0;font-size:11px;color:#9bafcc}.side-dot{width:7px;height:7px;border-radius:50%;background:#8295ad;flex:none}.side-dot.ok{background:#35cdb5}.side-dot.err{background:#fa8d81}
+.workspace{min-width:0}.topbar{position:sticky;top:0;z-index:10;background:#ffffffec;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);height:65px;padding:0 clamp(19px,3vw,45px);display:flex;align-items:center;justify-content:space-between;gap:15px}.crumb{display:flex;gap:8px;align-items:center;font-size:12px;color:#8798ae;min-width:0}.crumb .icon{width:14px;height:14px}.crumb strong{color:var(--ink);font-weight:650}.top-actions{display:flex;gap:10px;align-items:center;flex-shrink:0}.top-time{font-size:11.5px;color:var(--muted)}.btn-icon{display:flex;gap:7px;align-items:center;justify-content:center;color:#40536f;background:white;border:1px solid #dce5ef;border-radius:9px;padding:8px 12px;font-weight:650;font-size:12px;box-shadow:var(--shadow);white-space:nowrap}.btn-icon:hover{color:var(--primary);border-color:#adc4fb}.btn-icon .icon{width:16px;height:16px}.btn-icon.spin .icon{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.main{padding:27px clamp(19px,3vw,45px) 44px;max-width:1580px;margin:0 auto}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}.head h1{margin:0;font-size:clamp(25px,2.5vw,35px);letter-spacing:-1.25px;line-height:1.2;font-weight:740}.head p{margin:7px 0 0;color:var(--muted);font-size:13px}.live-badge{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:650;white-space:nowrap;background:#e8edf5;color:#64748b}.live-badge:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}.live-badge.live{background:var(--teal-soft);color:#087e6e}.live-badge.live:before{box-shadow:0 0 0 3px #0d948823}.live-badge.stale{background:var(--amber-soft);color:#996019}.live-badge.error{background:#fff0ed;color:#af4537}
+.control-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid var(--line);border-radius:13px;background:white;box-shadow:var(--shadow);padding:13px 16px;margin-bottom:18px}.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}.select-box{display:flex;align-items:center;gap:9px;min-width:0}.select-box label{font-size:12px;color:#526882;font-weight:600;white-space:nowrap}.select-box select{max-width:275px;min-width:120px;border:1px solid #dce5ef;color:#2d405e;background:#fff;border-radius:8px;font-size:12px;font-weight:600;padding:9px 30px 9px 11px;cursor:pointer;min-height:37px}.select-box select:focus{border-color:#8ba8f7}.auto-btn{display:flex;align-items:center;gap:7px;background:var(--teal-soft);border:1px solid #c9e9e1;border-radius:8px;color:#08796a;padding:9px 11px;font-size:11.5px;font-weight:650;white-space:nowrap}.auto-btn .icon{width:15px;height:15px}.auto-btn.paused{color:#596d88;background:#f1f4f9;border-color:#e1e7f0}
+.alert{border:1px solid #f0d0c9;background:#fff5f2;color:#9e4335;border-radius:12px;padding:12px 15px;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start}.alert p{margin:3px 0 0;font-size:12px}.alert strong{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:23px}.kpi{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:17px 17px 15px;min-width:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.kpi-copy{min-width:0}.kpi label{font-size:11.5px;font-weight:650;color:#5a6c87;display:block}.kpi strong{font-size:clamp(25px,2.6vw,33px);font-weight:740;letter-spacing:-1px;line-height:1.2;margin:7px 0 4px;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.kpi small{font-size:10.5px;display:block;color:var(--muted);overflow-wrap:anywhere}.kpi.small-value strong{font-size:clamp(19px,2vw,25px);letter-spacing:-.65px}.kpi-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--primary-soft);color:var(--primary)}.kpi-icon .icon{width:20px;height:20px}.kpi-icon.teal{background:var(--teal-soft);color:var(--teal)}.kpi-icon.amber{background:var(--amber-soft);color:var(--amber)}.kpi-icon.slate{background:#edf1f8;color:#657d9f}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}.section-heading h2{font-size:19px;letter-spacing:-.45px;margin:0;font-weight:700}.section-heading p{font-size:12px;color:var(--muted);margin:4px 0 0}.section-heading .subtle{font-size:11.5px;color:var(--muted)}
+.measurements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:25px}.measure-card{position:relative;display:grid;gap:9px;padding:15px 17px 13px;border:1px solid var(--line);background:white;border-radius:13px;box-shadow:var(--shadow);text-align:left;color:var(--ink);min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}.measure-card:hover{transform:translateY(-2px);box-shadow:0 7px 18px #1a335415;border-color:#b6c9f5}.measure-card.selected{border-color:#90b0fa;box-shadow:0 0 0 1px #90b0fa}.measure-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.measure-title{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:650}.measure-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--mc,var(--primary));background:color-mix(in srgb,var(--mc,var(--primary)) 10%,white);flex:none}.measure-icon .icon{width:17px;height:17px}.measure-top .icon.chevron{width:15px;height:15px;color:#9aabbe}.measure-value{margin:0;font-size:29px;font-weight:750;letter-spacing:-1px;line-height:1.2;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}.measure-unit{font-size:12px;font-weight:550;color:#6d819a;letter-spacing:0}.measure-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:7px}.measure-bottom small{font-size:10.5px;color:var(--muted)}.mini-chart{display:block;width:72px;height:28px;max-width:36%;flex:none}
+.charts-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px;margin-bottom:24px;align-items:stretch}.panel{min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:11px}.panel-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.25px}.panel-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.legend-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:5px 8px;border-radius:6px;color:var(--primary);background:var(--primary-soft);font-size:11px;font-weight:650}.legend-chip::before{content:"";height:7px;width:7px;background:currentColor;border-radius:50%}
+.metric-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:13px 18px 0}.metric-tabs button{font-size:11px;font-weight:650;background:#f5f7fb;color:#5b6e89;border:1px solid #e8edf5;padding:6px 9px;border-radius:7px;white-space:nowrap}.metric-tabs button[aria-pressed="true"]{color:#2458c4;background:#eaf1ff;border-color:#bfd3fe}.metric-tabs button:hover{border-color:#b6cbf6}
+.chart-box{position:relative;margin:13px 14px 8px;min-width:0}.chart-box canvas{display:block;width:100%;height:275px;touch-action:pan-y}.chart-tooltip{pointer-events:none;position:absolute;z-index:3;padding:7px 9px;background:#14233c;color:#fff;font-size:11px;box-shadow:0 5px 14px #13264430;border-radius:7px;white-space:nowrap;line-height:1.6}.chart-tooltip strong{display:block;font-size:12px}.chart-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 18px 15px;color:var(--muted);font-size:11px}.chart-footer span:first-child{color:#4f6887}
+.sensor-list{display:grid;gap:7px;padding:13px 15px;max-height:390px;overflow:auto}.sensor-card{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:10px;background:#f8faff;padding:10px;color:var(--ink);text-align:left;width:100%;min-width:0}.sensor-card:hover{border-color:#cbdafa;background:#f1f5ff}.sensor-card.active{background:#eef3ff;border-color:#adc6fd}.sensor-card-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;background:#e4eefe;color:#4772c9;flex:none}.sensor-card-icon .icon{width:18px;height:18px}.sensor-copy{flex:1;min-width:0}.sensor-copy strong{font-size:12px;font-weight:680;display:block;overflow-wrap:anywhere}.sensor-copy small{font-size:11px;color:var(--muted);display:block;overflow-wrap:anywhere}.sensor-card .icon.chevron{width:14px;height:14px;color:#94a7be}.sensor-header-count{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap}.sensor-note{padding:0 16px 16px;color:var(--muted);font-size:11px}
+.anomaly-head{align-items:center}.anomaly-count{font-size:11px;font-weight:650;background:var(--amber-soft);color:#a96b1b;border-radius:7px;padding:5px 9px;white-space:nowrap}.scroll-table{overflow:auto;max-height:420px}table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-size:12px}th,td{padding:11px 15px;border-bottom:1px solid #ecf0f5;vertical-align:middle}th{background:#f8fafd;color:#627590;font-weight:700;font-size:10.5px;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;z-index:1}td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:#586d87}td:nth-child(2){font-weight:650}tbody tr:hover{background:#f9fbfe}tbody tr:last-child td{border-bottom:0}.table-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:5px;background:#eef2f7;color:#61748e;font-size:10.5px;font-weight:650;white-space:nowrap}.table-badge.warning{background:#fff2df;color:#a56518}.table-badge.high{background:#fcebe8;color:#a54232}.table-badge::before{content:"";width:5px;height:5px;background:currentColor;border-radius:50%}.anomaly-desc{white-space:normal;overflow-wrap:anywhere;min-width:120px}.empty{padding:25px 16px;text-align:center;color:var(--muted);font-size:12px}
+.footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#7588a2;font-size:11px;padding-top:17px;margin-top:24px;border-top:1px solid var(--line)}
+@media(max-width:1190px){.shell{grid-template-columns:205px minmax(0,1fr)}.main{padding:24px 20px 35px}.topbar{padding:0 20px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.charts-grid{grid-template-columns:1fr}.sensor-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}}
+@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:14px 16px 12px;overflow:visible}.brand{padding:0 0 14px}.brand-mark{width:34px;height:34px}.brand-mark .icon{width:21px;height:21px}.brand strong{font-size:17px}.nav{display:flex;gap:5px;flex-wrap:wrap}.nav a{padding:8px 10px;font-size:12px}.nav a.active{box-shadow:none}.nav-label,.side-foot{display:none}.topbar{position:static;height:auto;min-height:57px;padding:11px 16px}.main{padding:20px 14px 32px}.control-panel{align-items:flex-start;flex-direction:column;gap:10px}.filters{width:100%}.measurements{grid-template-columns:repeat(2,minmax(0,1fr))}.top-time{display:none}.head h1{font-size:26px}.chart-box canvas{height:240px}}
+@media(max-width:480px){.head{flex-direction:column;gap:9px}.control-panel{padding:11px}.filters{display:grid;grid-template-columns:1fr}.select-box{justify-content:space-between}.select-box select{max-width:68%;min-width:140px}.kpis{gap:8px}.kpi{padding:12px;display:block}.kpi-icon{width:31px;height:31px;margin-top:8px}.kpi-icon .icon{width:17px;height:17px}.kpi strong{font-size:25px}.kpi.small-value strong{font-size:20px}.measurements{gap:8px}.measure-card{padding:12px}.measure-value{font-size:25px}.measure-title{font-size:11.5px;gap:5px}.measure-icon{width:24px;height:24px}.measure-icon .icon{width:14px;height:14px}.measure-bottom .mini-chart{display:none}.sensor-list{grid-template-columns:1fr}.crumb>span:first-child,.crumb>.icon{display:none}.section-heading{align-items:flex-start;flex-direction:column;gap:3px}.btn-icon{padding:7px 9px}.chart-box{margin:11px 6px 8px}.panel-head{padding:15px}.legend-chip{font-size:10px}.panel-head h3{font-size:14px}th,td{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Live surveillance extensions */
+:root{--danger:#ba4539;--danger-soft:#fcece8}
+.nav .nav-count{margin-left:auto;padding:1px 6px;border-radius:5px;background:#ffffff13;font-size:10px;color:#e3eaff}
+#bell{position:relative;padding:9px;min-width:38px}#bell-count{position:absolute;right:-5px;top:-6px;background:#c24e42;color:white;font-size:10px;font-weight:750;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid white;border-radius:99px}
+.notice-panel{position:absolute;right:clamp(12px,3vw,45px);top:58px;z-index:30;width:min(390px,calc(100vw - 24px));border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 15px 50px #13263e22;overflow:hidden}
+.notice-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;justify-content:space-between}.notice-head strong{font-size:14px}.notice-head small{color:var(--muted);display:block;font-size:11px}
+.link-btn{border:none;background:transparent;color:var(--primary);padding:6px 2px;font-size:11px;font-weight:650;text-align:left;cursor:pointer}.link-btn:hover{text-decoration:underline}
+.notice-list{max-height:320px;overflow:auto}.notice-item{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}.notice-item:last-child{border:0}.notice-item.unread{background:#f5f8ff}.notice-item .notice-mark{flex:none;color:#ba761c;background:var(--amber-soft);border-radius:8px;width:32px;height:32px;display:grid;place-items:center}.notice-item.high .notice-mark{background:var(--danger-soft);color:var(--danger)}.notice-copy{flex:1;min-width:0}.notice-copy strong{font-size:12px;display:block;overflow-wrap:anywhere}.notice-copy small{color:var(--muted);display:block;margin-top:3px;font-size:11px}
+.toast-region{position:fixed;right:20px;bottom:20px;width:min(400px,calc(100vw - 30px));z-index:50}.toast{display:flex;gap:11px;align-items:flex-start;border:1px solid #f1d6ae;background:white;border-left:4px solid var(--amber);border-radius:12px;padding:14px 15px;box-shadow:0 10px 40px #15274222}.toast.high{border-left-color:var(--danger)}.toast .notice-mark{color:var(--amber)}.toast.high .notice-mark{color:var(--danger)}.toast strong{display:block;font-size:13px}.toast p{margin:4px 0;color:var(--muted);font-size:12px}.toast-close{border:0;background:transparent;color:#8092a8;padding:3px;line-height:1}.toast-close .icon{width:15px;height:15px}
+.details-hint{background:#fff6e7;border:1px solid #f2dfbc;color:#91631d;border-radius:9px;margin:0 0 17px;padding:10px 13px;font-size:12px;display:flex;gap:8px;align-items:center}
+.measure-latest{border-top:1px solid #ebf0f7;padding-top:8px;display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:11px;color:var(--muted)}.measure-latest b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.section-gap{margin-bottom:25px}.health-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}.health-card{background:white;border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;align-items:center;gap:10px;min-width:0}.health-card strong{display:block;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}.health-card small{color:var(--muted);font-size:11px;display:block}.status-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#90a2b9;box-shadow:0 0 0 4px #90a2b91e}.status-dot.active{background:#0d9488;box-shadow:0 0 0 4px #0d94881e}.status-dot.stale{background:#d68b28;box-shadow:0 0 0 4px #d68b2822}.status-dot.unknown{background:#90a2b9}
+.health-badge{font-size:10px;font-weight:650;display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;color:#63758d;background:#edf1f7;white-space:nowrap}.health-badge.active{color:#087d6c;background:var(--teal-soft)}.health-badge.stale{color:#a3651c;background:var(--amber-soft)}.health-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.network-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(265px,1fr);gap:16px;align-items:stretch}.network-list{max-height:350px;overflow:auto;padding:8px 13px 13px;display:grid;gap:6px}.station{border:1px solid #eaf0f8;border-radius:9px;display:flex;align-items:center;gap:10px;padding:10px;background:#fbfcff;width:100%;color:var(--ink);text-align:left}.station:hover,.station.selected{background:#eef4ff;border-color:#b8cef7}.station .sensor-card-icon{flex:none}.station .station-body{min-width:0;flex:1}.station strong{font-size:12px;display:block;overflow-wrap:anywhere}.station small{color:var(--muted);font-size:10.5px;display:block;margin-top:2px}.station-state{text-align:right}.station-state small{white-space:nowrap}
+.map-wrap{padding:12px 14px 14px}.map-canvas{height:325px;position:relative;overflow:hidden;border:1px solid #dce7ef;border-radius:10px;background-color:#edf4f8;background-image:linear-gradient(#c4d4e44d 1px,transparent 1px),linear-gradient(90deg,#c4d4e44d 1px,transparent 1px);background-size:36px 36px;isolation:isolate}.map-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.map-layer img{position:absolute;width:256px;height:256px;max-width:none;display:block}.map-marker{position:absolute;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;background:#7b8fa5;color:white;width:28px;height:28px;box-shadow:0 2px 8px #17263f35;z-index:2;display:grid;place-items:center;padding:0}.map-marker .icon{width:15px;height:15px}.map-marker.active{background:#0d9488}.map-marker.stale{background:#cc8629}.map-marker.selected{outline:3px solid #315cba90;z-index:3}.map-marker:hover,.map-marker:focus-visible{z-index:5}.map-label{position:absolute;top:27px;left:50%;transform:translateX(-50%);background:#ffffffe8;color:#263c5c;padding:2px 5px;font-size:9px;font-weight:700;border-radius:4px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #17263f18}.map-controls{position:absolute;right:10px;top:10px;display:grid;gap:4px;z-index:6}.map-controls button{width:31px;height:31px;padding:0;font-size:18px;box-shadow:0 1px 6px #22395518}.map-source{position:absolute;bottom:0;right:0;z-index:6;background:#ffffffe8;padding:2px 5px;font-size:9px;color:#59718c}.map-source a{color:#4264a1;text-decoration:none}.map-mode{position:absolute;top:10px;left:10px;background:#fffffff0;color:#415a77;z-index:6;border:1px solid #dce5ef;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:650}
+.map-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.map-bottom small{color:var(--muted);font-size:11px}.map-bottom a{color:var(--primary);font-size:11px;font-weight:650;text-decoration:none}.map-footer-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.latest-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}.latest-meta b{color:var(--ink)}.latest-table td{white-space:nowrap;font-variant-numeric:tabular-nums}.latest-table td:first-child{font-weight:600;color:#586d87}.latest-table td:nth-child(2){color:var(--ink)}.valid-pill{background:var(--teal-soft);color:#097b6b}.invalid-pill{background:var(--danger-soft);color:#a54232}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.action-row select{font-size:11px;color:#415573;background:#fff;border:1px solid #dce5ef;border-radius:7px;padding:7px 8px}.action-row .btn-icon{font-size:11px;padding:6px 8px}
+.rule-note{margin-top:12px;padding:12px 15px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.rule-note strong{color:var(--ink)}
+@media(max-width:1190px){.network-grid{grid-template-columns:1fr}.network-list{max-height:290px}.health-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.topbar{position:sticky;top:0}.notice-panel{top:53px}.network-grid{grid-template-columns:1fr}.station-state small{white-space:normal}.map-canvas{height:280px}}
+@media(max-width:480px){.map-wrap{padding:9px}.health-card{padding:10px;gap:7px}.health-card strong{font-size:20px}.section-heading .action-row{width:100%}.toast-region{right:12px;bottom:12px}.measure-latest{font-size:10px}.map-canvas{height:260px}}
+/* Project detection rules, distinct from health standards. */
+.rules-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}.rule-card{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#f9fbff;min-width:0}.rule-card small{font-size:11px;color:var(--muted);display:block}.rule-card strong{font-size:21px;color:var(--ink);letter-spacing:-.5px;display:block;font-variant-numeric:tabular-nums}.rule-card span{font-weight:600;font-size:10px;color:var(--muted)}.rule-descriptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 5px}.rule-description{background:#f7f9fc;border-radius:9px;padding:10px 12px}.rule-description strong{display:block;font-size:12px;margin-bottom:4px}.rule-description p{margin:0;font-size:11.5px;color:var(--muted)}.table-badge.low{background:#edf5f1;color:#3b7e63}
+@media(max-width:800px){.rules-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rule-descriptions{grid-template-columns:1fr}}
+.notice-settings{padding:10px 14px;border-bottom:1px solid var(--line);background:#f8faff}.notice-setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.notice-setting-row label{font-weight:650;font-size:11px;color:var(--ink)}.notice-setting-row select{border:1px solid #dce5ef;border-radius:7px;min-width:0;max-width:68%;padding:6px 8px;font-size:11px;color:#40536f;background:white}.notice-settings small{display:block;color:var(--muted);font-size:10.5px;margin-top:6px;line-height:1.45}
+/* Incident lifecycle · visual attention only on significant transitions */
+#bell.is-critical{background:#fff0ee;color:#b9362d;border-color:#efc4bf}#bell.is-attention{background:#fff6e5;color:#986113;border-color:#f3dfbb}#bell.is-attention #bell-count{background:#ad711e}#bell.is-stale{opacity:.72}#bell.ring .icon{animation:bell-ring .55s ease-in-out 2;transform-origin:50% 15%}@keyframes bell-ring{0%,100%{transform:rotate(0)}25%{transform:rotate(13deg)}75%{transform:rotate(-13deg)}}
+.notice-panel{width:min(450px,calc(100vw - 24px))}.notice-list{max-height:min(390px,48vh)}.notice-settings .sound-setting{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.sound-setting label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer}.sound-setting input{width:16px;height:16px;accent-color:var(--primary);cursor:pointer}.notice-subhead{padding:9px 14px;background:#f4f7fb;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#657890}.notice-item.resolved .notice-mark{color:#0b846e;background:var(--teal-soft)}.notice-item.high{background:#fff8f7}.notice-item .notice-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.notice-item .notice-meta .table-badge{font-size:9.5px}.notice-event-count{color:#697c95;font-size:10px;font-weight:650}.notice-incident-title{display:flex;align-items:flex-start;justify-content:space-between;gap:7px}.notice-incident-title strong{min-width:0}.toast.resolved{border-color:#c8e8e0;border-left-color:#0d9488}.toast.resolved .notice-mark{color:#0d9488}
+.incidents-panel{margin-bottom:16px}.incident-header .section-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.incident-global{font-size:10px;font-weight:650;color:#4c719f;background:#edf3ff;padding:4px 7px;border-radius:6px;white-space:nowrap}.incident-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 18px 13px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.incident-stat{padding:13px 15px;display:flex;gap:10px;align-items:center;min-width:0;border-right:1px solid var(--line)}.incident-stat:last-child{border-right:0}.incident-stat strong{font-size:25px;line-height:1.05;letter-spacing:-.65px;display:block;font-variant-numeric:tabular-nums}.incident-stat small{font-size:11px;color:var(--muted);display:block;margin-top:5px}.incident-stat-icon{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:#fff3de;color:#b17b2a;flex:none}.incident-stat-icon.high{background:#ffe9e5;color:#bc4032}.incident-stat-icon.resolved{background:var(--teal-soft);color:var(--teal)}.incident-stat-icon .icon{width:18px;height:18px}
+.incident-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 18px 12px;flex-wrap:wrap}.incident-tabs{display:flex;gap:4px;background:#f1f5fa;border:1px solid #e5ebf4;padding:3px;border-radius:9px}.incident-tabs button{border:0;border-radius:6px;padding:7px 10px;background:transparent;font-size:11px;font-weight:650;color:#627791}.incident-tabs button[aria-pressed="true"]{background:white;color:#254a95;box-shadow:0 1px 3px #17263f14}.incident-bar small{font-size:11px;color:var(--muted)}.incident-grid{padding:0 18px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:430px;overflow:auto}.incident-grid .empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:9px;background:#fbfcff}.incident-card{border:1px solid var(--line);border-left:3px solid #d2a356;border-radius:10px;padding:12px 13px;background:#fff;min-width:0}.incident-card.high{background:#fff9f8;border-color:#f3d3ce;border-left-color:#bb4036}.incident-card.resolved{background:#f9fdfc;border-color:#d4ebe5;border-left-color:#0d9488}.incident-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;flex-wrap:wrap;margin-bottom:9px}.incident-card-ident{min-width:0;display:flex;align-items:center;gap:8px}.incident-card-ident .notice-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--amber-soft);color:var(--amber);flex:none}.incident-card.high .incident-card-ident .notice-mark{background:var(--danger-soft);color:var(--danger)}.incident-card.resolved .incident-card-ident .notice-mark{background:var(--teal-soft);color:var(--teal)}.incident-card-ident .icon{width:17px;height:17px}.incident-card-ident strong{display:block;font-size:12.5px;overflow-wrap:anywhere}.incident-card-ident small{display:block;font-size:10.5px;color:var(--muted)}.incident-card-body{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.incident-card-body strong{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.35px}.incident-card-body small{font-size:10.5px;color:var(--muted)}.incident-types{font-size:11px;color:#61748c;margin:8px 0 0;overflow-wrap:anywhere}.incident-state{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;background:#fff3e1;color:#91611f;border-radius:6px;font-size:10px;font-weight:650;white-space:nowrap}.incident-state.resolved{background:var(--teal-soft);color:#087b6c}.incident-state.waiting{background:#eef2fa;color:#61738c}.incident-state.high{background:var(--danger-soft);color:#ad3c30}.incident-foot{font-size:11px;color:var(--muted);line-height:1.5;padding:11px 18px;border-top:1px solid var(--line);background:#fbfcff}.incident-foot b{color:var(--ink)}
+@media(max-width:950px){.incident-grid{grid-template-columns:1fr}}@media(max-width:520px){.incident-overview{margin:12px 12px 10px}.incident-stat{padding:9px 7px;gap:5px;flex-direction:column;align-items:flex-start}.incident-stat strong{font-size:21px}.incident-stat small{font-size:10px}.incident-stat-icon{width:28px;height:28px}.incident-bar,.incident-grid,.incident-foot{padding-left:12px;padding-right:12px}.incident-bar small{font-size:10px}}
+.sidebar{overflow-y:auto}.sidebar .nav{flex-shrink:0}.sidebar .side-foot{flex-shrink:0}
+
+/* =====================================================================
+   Thème unifié avec le Data Catalog
+   ===================================================================== */
+:root{--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--bg:#F8FAFC;--line:#E2E8F0;--primary:#2563EB;--primary-600:#1d4ed8;--primary-soft:#eff4ff;--teal:#0D9488;--teal-soft:#e6f6f4;--shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.04);--shadow-lg:0 12px 28px -12px rgba(15,23,42,.2);--ease:cubic-bezier(.2,.7,.2,1)}
+:focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes fadedown{from{opacity:0;transform:translateY(-10px)}}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes tick{0%{color:var(--primary)}100%{color:inherit}}
+@keyframes bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes sweep{0%{left:-140px}35%,100%{left:110%}}
+/* Layout & sidebar */
+.shell{grid-template-columns:260px minmax(0,1fr);transition:grid-template-columns .38s var(--ease)}
+.sidebar{background:radial-gradient(120% 60% at 0% 0%,#16254a 0%,transparent 60%),var(--navy);padding:26px 16px 20px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar:after{background:radial-gradient(circle,rgba(13,148,136,.28),transparent 68%)}
+.brand{gap:12px;padding:2px 10px 30px;animation:slidein .55s var(--ease) backwards}
+.brand-logo{width:42px;height:42px;flex:none;display:block;filter:drop-shadow(0 6px 14px rgba(37,99,235,.45))}
+.brand-text{white-space:nowrap}.brand strong{font-size:19px;font-weight:700;letter-spacing:-.4px;line-height:1.1}.brand span{color:#8ea0bb;font-size:11.5px;margin-top:3px;font-weight:500;letter-spacing:.3px}
+.nav-label{font-size:10.5px;color:#64789a;letter-spacing:1.3px;font-weight:600;padding:0 12px 10px;white-space:nowrap}
+.nav{gap:4px}
+.nav a{position:relative;gap:12px;padding:11px 12px;border-radius:10px;color:#a9b8cf;font-size:13.5px;font-weight:550;white-space:nowrap;animation:slidein .55s var(--ease) backwards;transition:background .2s,color .2s,transform .2s var(--ease)}
+.nav a:nth-child(1){animation-delay:.08s}.nav a:nth-child(2){animation-delay:.14s}.nav a:nth-child(3){animation-delay:.2s}.nav a:nth-child(4){animation-delay:.26s}.nav a:nth-child(5){animation-delay:.32s}.nav a:nth-child(6){animation-delay:.38s}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff;transform:translateX(3px)}
+.nav a.active{color:#fff;background:linear-gradient(90deg,rgba(37,99,235,.34),rgba(37,99,235,.08));box-shadow:inset 0 0 0 1px rgba(120,160,255,.18);transform:none}
+.nav a.active::before{content:"";width:3px;height:20px;background:#60a5fa;position:absolute;left:-16px;top:50%;transform:translateY(-50%);border-radius:0 3px 3px 0;box-shadow:0 0 12px #60a5fa}
+.nav a .icon{transition:transform .25s var(--ease)}.nav a:hover .icon{transform:scale(1.12)}.nav a.active .icon{color:#8fb0ff}
+.nav .nav-count{background:rgba(147,180,251,.22);color:#dbe7ff;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600}
+.side-foot{padding:14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);animation:slidein .6s var(--ease) backwards .35s}
+.side-foot strong{font-size:12.5px;font-weight:650;color:#e6edf8}.side-foot small{color:#9fb0c9;font-size:11.5px;margin-top:8px}
+.side-dot{position:relative;width:9px;height:9px}
+.side-dot.ok{background:#2dd4bf}.side-dot.ok::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid #2dd4bf;animation:ping 2.4s ease-out infinite}
+.side-dot.err{background:#f87171}
+/* Barre supérieure */
+.topbar{position:sticky;top:0;height:66px;padding:0 clamp(16px,3.4vw,48px);background:rgba(255,255,255,.85);backdrop-filter:blur(10px);animation:fadedown .5s var(--ease) backwards}
+.top-left{display:flex;align-items:center;gap:14px;min-width:0}
+.toggle{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#475569;box-shadow:var(--shadow);transition:all .2s var(--ease)}
+.toggle:hover{color:var(--primary);border-color:#b9c9fa;background:var(--primary-soft)}.toggle:active{transform:scale(.92)}
+.toggle .icon{width:18px;height:18px;transition:transform .38s var(--ease)}.shell.collapsed .toggle .icon{transform:scaleX(-1)}
+.crumb{font-size:12.5px;color:#7c8ba1}
+.loadbar{position:absolute;left:0;bottom:-1px;height:2px;width:100%;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+.loadbar.on{opacity:1}.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,var(--primary),var(--teal),transparent);animation:bar 1.1s ease-in-out infinite}
+.btn-icon{border-radius:9px;border-color:var(--line);color:#334155;font-size:12.5px;padding:8px 14px;transition:all .2s var(--ease)}
+.btn-icon:hover:not(:disabled){color:var(--primary);border-color:#b9c9fa;background:var(--primary-soft);transform:translateY(-1px)}.btn-icon:active{transform:scale(.96)}
+#bell{padding:9px 11px}
+.live-badge.live:before{animation:blink 2s ease-in-out infinite}
+/* Contenu */
+.main{padding:30px clamp(16px,3.4vw,48px) 45px}
+.head h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1.1px;font-weight:750}
+.head p{font-size:13.5px}
+.section-heading h2{font-size:20px;letter-spacing:-.5px}
+.panel,.control-panel,.kpi,.measure-card,.health-card,.rule-note,.station,.incident-card{border-radius:14px}
+.panel,.control-panel,.rule-note,.health-card{box-shadow:var(--shadow);transition:box-shadow .25s,border-color .25s}
+.panel:hover,.rule-note:hover{box-shadow:var(--shadow-lg);border-color:#d3dcea}
+.kpi{position:relative;overflow:hidden;padding:20px 22px;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.kpi::after{content:"";position:absolute;right:-32px;bottom:-36px;width:112px;height:112px;border-radius:50%;background:var(--primary);opacity:.05;transition:transform .5s var(--ease);pointer-events:none}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#d3dcea}.kpi:hover::after{transform:scale(1.5)}
+.kpi-icon{width:44px;height:44px;border-radius:12px;transition:transform .3s var(--ease)}.kpi:hover .kpi-icon{transform:scale(1.08) rotate(-4deg)}
+.kpi label{font-size:12.5px;font-weight:600}.kpi small{font-size:11.5px}
+.measure-card{box-shadow:var(--shadow);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.measure-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#b6c9f5}
+.measure-card.selected{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),var(--shadow-lg)}
+.measure-icon{transition:transform .3s var(--ease)}.measure-card:hover .measure-icon{transform:scale(1.1) rotate(-6deg)}
+.health-card{transition:transform .2s var(--ease),box-shadow .25s}.health-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.status-dot.active{animation:blink 2.4s ease-in-out infinite}
+.panel-head h3{font-size:15px}.panel-head,.notice-head{padding:18px 22px}
+.panel-head{position:relative}.panel-head::after{content:"";position:absolute;left:22px;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--primary),var(--teal));transition:width .5s var(--ease)}.panel:hover>.panel-head::after{width:64px}
+.chart-box,.map-wrap{margin-left:16px;margin-right:16px}.map-wrap{padding-left:0;padding-right:0}
+th{background:#f8fafc;color:#64748b;font-size:11px;letter-spacing:.5px}
+tbody tr{transition:background .15s}tbody tr td:first-child{box-shadow:inset 0 0 0 var(--primary);transition:box-shadow .2s}tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+select,.select-box select{transition:border-color .15s,box-shadow .15s}
+.select-box select:hover{border-color:#cbd5e1}.select-box select:focus,.action-row select:focus,.notice-setting-row select:focus{outline:0!important;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.station{transition:transform .2s var(--ease),background .15s,border-color .15s}.station:hover{transform:translateX(3px)}
+.sensor-card{transition:transform .2s var(--ease),background .15s,border-color .15s}.sensor-card:hover{transform:translateX(3px)}
+.metric-tabs button,.incident-tabs button,.auto-btn{transition:all .18s var(--ease)}.metric-tabs button:hover{transform:translateY(-1px)}
+.incident-card{box-shadow:var(--shadow);transition:transform .2s var(--ease),box-shadow .25s}.incident-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.map-marker{transition:transform .2s var(--ease)}
+.notice-panel{border-radius:14px;box-shadow:var(--shadow-lg);animation:rise .25s var(--ease) backwards}
+.toast{animation:rise .35s var(--ease) backwards;border-radius:12px;box-shadow:var(--shadow-lg)}
+.footer{border-top:1px solid var(--line);font-size:12px;color:#8393aa}
+.tick{animation:tick 1.2s ease-out}
+/* Apparition progressive au défilement */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.stagger>*{animation:rise .55s var(--ease) backwards paused}.stagger.in>*{animation-play-state:running}
+.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.14s}.stagger>*:nth-child(4){animation-delay:.21s}.stagger>*:nth-child(5){animation-delay:.28s}.stagger>*:nth-child(6){animation-delay:.35s}.stagger>*:nth-child(n+7){animation-delay:.42s}
+/* Sidebar rétractable (ordinateur) */
+.scrim{display:none}
+@media(max-width:1190px){.shell{grid-template-columns:240px minmax(0,1fr)}}
+@media(min-width:901px){
+  .shell.collapsed{grid-template-columns:78px minmax(0,1fr)}
+  .shell.collapsed .sidebar{padding-left:12px;padding-right:12px}
+  .shell.collapsed .brand{justify-content:center;padding:2px 0 30px}
+  .shell.collapsed .brand-text,.shell.collapsed .nav-label span,.shell.collapsed .nav a .lbl,.shell.collapsed .nav .nav-count,.shell.collapsed .side-foot small,.shell.collapsed #api-state{display:none}
+  .shell.collapsed .nav-label{height:1px;background:rgba(255,255,255,.08);padding:0;margin:0 6px 14px}
+  .shell.collapsed .nav a{justify-content:center;padding:12px}.shell.collapsed .nav a:hover{transform:none}
+  .shell.collapsed .nav a.active::before{left:-12px}
+  .shell.collapsed .side-foot{padding:12px 0;display:grid;place-items:center}
+  .shell.collapsed .nav a:hover::after{content:attr(data-tip);position:fixed;left:70px;background:#0F172A;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:550;white-space:nowrap;box-shadow:var(--shadow-lg);animation:rise .2s var(--ease) backwards;pointer-events:none;z-index:50}
+}
+/* Mobile & tablette : menu coulissant */
+@media(max-width:900px){
+  .shell,.shell.collapsed{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:0;height:100vh;width:276px;padding:26px 16px 20px;overflow-y:auto;transform:translateX(-104%);transition:transform .3s var(--ease);z-index:60}
+  .shell.open .sidebar{transform:none;box-shadow:var(--shadow-lg)}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
+  .shell.open .scrim{opacity:1;pointer-events:auto}
+  .brand{padding:2px 10px 30px}.brand-logo{width:42px;height:42px}
+  .nav{display:grid;flex-wrap:nowrap}.nav a{padding:11px 12px;font-size:13.5px}.nav a:hover{transform:none}
+  .nav-label,.side-foot{display:block}
+  .topbar{position:sticky;top:0;height:60px;min-height:0;padding:0 16px}
+  .main{padding:22px 16px 34px}
+  .notice-panel{top:56px}
+}
+@media(max-width:640px){.btn-label{display:none}.btn-icon#refresh{padding:8px 10px}.top-left{gap:10px}.crumb>span:first-child,.crumb>.icon{display:none}.kpi{padding:14px}.main{padding:18px 12px 30px}.panel-head,.notice-head{padding:15px 16px}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.stagger>*{animation:none}}
+
+/* =====================================================================
+   Niveau 2 : bannière héros et finitions modernes
+   ===================================================================== */
+@keyframes dash{to{stroke-dashoffset:-140}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-24px,14px) scale(1.12)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(45,212,191,.16)}}
+.workspace{background:radial-gradient(820px 340px at 88% -60px,rgba(37,99,235,.08),transparent 70%),radial-gradient(640px 300px at 6% -40px,rgba(13,148,136,.07),transparent 70%)}
+/* Bannière */
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) auto auto;align-items:center;gap:26px;margin:0 0 20px;padding:24px 28px;border-radius:18px;color:#fff;background:linear-gradient(115deg,#0F172A 0%,#16305f 58%,#0d5d62 100%);box-shadow:0 18px 40px -18px rgba(15,23,42,.55),inset 0 0 0 1px rgba(255,255,255,.06);animation:rise .6s var(--ease) backwards .05s}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,rgba(185,218,255,.06) 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,rgba(185,218,255,.06) 0 1px,transparent 1px 28px);-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000);mask-image:linear-gradient(90deg,transparent 15%,#000)}
+.hero::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:130px;left:-160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite 1.4s}
+.hero-wave{position:absolute;z-index:-1;right:0;bottom:0;width:58%;height:100%;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.hero-wave path{fill:none;stroke-linecap:round}
+.hero-wave .w1{stroke:rgba(96,165,250,.55);stroke-width:2;stroke-dasharray:8 10;animation:dash 7s linear infinite}
+.hero-wave .w2{stroke:rgba(45,212,191,.4);stroke-width:1.6;stroke-dasharray:4 12;animation:dash 11s linear infinite reverse}
+.hero-orb{position:absolute;z-index:-1;right:12%;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.28),transparent 68%);animation:drift 9s ease-in-out infinite}
+.hero-main{display:flex;align-items:center;gap:16px;min-width:0}
+.hero-icon{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:15px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#dbe8ff;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.hero-icon .icon{width:27px;height:27px}
+.hero-data{min-width:0}.hero-caption{display:block;font-size:11.5px;font-weight:600;letter-spacing:.4px;color:#a9bcdc;margin-bottom:3px}
+.hero-data strong{display:block;font-size:clamp(20px,2.2vw,26px);letter-spacing:-.6px;line-height:1.2;margin-bottom:4px}
+.hero-sub{font-size:12.5px;color:#c6d5ee}
+.hero-stats{display:flex;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);backdrop-filter:blur(8px);overflow:hidden}
+.hero-stat{padding:12px 20px;min-width:104px;border-right:1px solid rgba(255,255,255,.1)}.hero-stat:last-child{border-right:0}
+.hero-stat small{display:block;font-size:11px;color:#a9bcdc;font-weight:550;white-space:nowrap}
+.hero-stat b{display:block;font-size:22px;font-weight:750;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.hero-pills{display:grid;gap:8px;justify-items:end}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;font-weight:550;color:#cfe9ef;background:rgba(255,255,255,.08);padding:7px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.14)}
+.hero-pill .icon{width:15px;height:15px}
+.hero-pill.live i{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
+.hero-pill.live.ok i{background:#2dd4bf;animation:glow 2.2s ease-in-out infinite}
+.hero-pill.live.err i{background:#f87171}
+/* Titre de page */
+.head{align-items:flex-end}
+.head h1{background:linear-gradient(100deg,#0F172A 30%,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Titres de section */
+.section-heading h2{position:relative;padding-left:14px}
+.section-heading h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--primary),var(--teal))}
+/* Barre de filtres */
+.control-panel{border-radius:16px;padding:12px 16px;background:rgba(255,255,255,.9);backdrop-filter:blur(6px)}
+.select-box select{border-radius:99px;padding-left:14px;background-color:#f8fafc}
+.select-box select:hover{background-color:#fff}
+.auto-btn{border-radius:99px;padding:8px 14px}
+.metric-tabs button{border-radius:99px;padding:6px 12px}
+.incident-tabs{border-radius:99px}.incident-tabs button{border-radius:99px;padding:7px 14px}
+/* Bouton principal */
+#refresh{background:linear-gradient(135deg,#3b7bf3,#2563EB);color:#fff;border-color:#2563EB;box-shadow:0 6px 16px -6px rgba(37,99,235,.7)}
+#refresh:hover:not(:disabled){background:linear-gradient(135deg,#2f6df0,#1d4ed8);color:#fff;border-color:#1d4ed8;transform:translateY(-1px)}
+/* Cartes KPI */
+.kpi{--ka:#2563EB;padding:22px 24px}
+.kpi:nth-child(2){--ka:#0D9488}.kpi:nth-child(3){--ka:#E0922B}.kpi:nth-child(4){--ka:#6d7f9c}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--ka),transparent 75%)}
+.kpi::after{background:var(--ka);opacity:.07}
+.kpi .kpi-icon{width:48px;height:48px;border-radius:14px;color:var(--ka);background:linear-gradient(135deg,color-mix(in srgb,var(--ka) 16%,#fff),color-mix(in srgb,var(--ka) 6%,#fff));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ka) 14%,#fff)}
+.kpi .kpi-icon .icon{width:22px;height:22px}
+.kpi strong{font-size:clamp(27px,2.8vw,36px)}
+/* Cartes de mesure */
+.measure-card{overflow:hidden;padding:17px 18px 14px}
+.measure-card::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--mc,var(--primary));opacity:.28;transition:opacity .25s}
+.measure-card:hover::before,.measure-card.selected::before{opacity:1}
+.measure-card.selected{background:linear-gradient(180deg,color-mix(in srgb,var(--mc,#2563EB) 6%,#fff),#fff 70%);border-color:color-mix(in srgb,var(--mc,#2563EB) 55%,#fff);box-shadow:0 0 0 1px color-mix(in srgb,var(--mc,#2563EB) 55%,#fff),var(--shadow-lg)}
+.measure-icon{width:34px;height:34px;border-radius:10px}
+.measure-value{font-size:31px}
+/* Indicateurs de santé */
+.health-card{border-radius:14px;padding:14px 16px}.health-card strong{font-size:26px;letter-spacing:-.8px}
+/* Panneaux */
+.panel{border-radius:16px}
+.panel-head{background:linear-gradient(180deg,#fcfdff,#fff)}
+.legend-chip{border-radius:99px;padding:5px 11px}
+.sidebar .nav a.active::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#60a5fa;box-shadow:0 0 10px #60a5fa}
+.shell.collapsed .sidebar .nav a.active::after{display:none}
+@media(max-width:1190px){.hero{grid-template-columns:minmax(0,1fr) auto}.hero-pills{grid-column:2;grid-row:1;grid-auto-flow:column;align-self:start}.hero-stats{grid-column:1/-1}}
+@media(max-width:900px){.hero{padding:20px;gap:18px}}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding:18px;border-radius:16px}.hero-pills{grid-column:auto;grid-row:auto;grid-auto-flow:row;justify-items:start;display:flex;flex-wrap:wrap}.hero-stats{grid-column:auto}.hero-stat{padding:10px 12px;min-width:0;flex:1}.hero-stat b{font-size:18px}.hero-icon{width:48px;height:48px}.hero-wave{width:100%;opacity:.5}}
+@media(prefers-reduced-motion:reduce){.hero-wave path,.hero-orb,.hero::after{animation:none}}
+
+/* Motion with meaning: incident state, critical stations and metric selection. */
+.map-marker.incident-critical{background:#c63834;border-color:#fff;box-shadow:0 0 0 3px #f4b4ad,0 3px 10px #8f241d42;z-index:4}
+.map-marker.incident-critical.selected{outline:3px solid #315cba90;outline-offset:3px;z-index:5}
+.map-marker.incident-critical .map-label{color:#9b2822;border-color:#efc0ba;background:#fff8f7;font-weight:700}
+.map-marker.incident-critical.new-critical::before{content:"";position:absolute;inset:-3px;border:2px solid #dc2626;border-radius:50%;pointer-events:none;animation:critical-map-pulse .75s ease-out 2}
+@keyframes critical-map-pulse{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.1);opacity:0}}
+.station.incident-critical{border-color:#efc5bf;background:#fff8f7}
+.station.incident-critical .sensor-card-icon{color:#b9362d;background:#fce5e1}
+.station-critical-label{display:inline-flex;align-items:center;gap:5px;color:#aa342b;font-size:10px;font-weight:700;margin-top:5px}
+.station-critical-label .icon{width:12px;height:12px}
+.map-incident-legend{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.map-legend-dot{width:9px;height:9px;border-radius:50%;background:#c63834;box-shadow:0 0 0 3px #fce5e1;flex:none}
+.map-legend-text{font-weight:650;color:#a3342a}
+.map-incident-legend.is-clear .map-legend-dot{background:#0d9488;box-shadow:0 0 0 3px #d9f2ec}.map-incident-legend.is-clear .map-legend-text{color:#0b766b}.map-incident-legend.is-unavailable .map-legend-dot{background:#91a0b4;box-shadow:none}
+.map-incident-legend.is-unavailable .map-legend-text{color:var(--muted)}
+.chart-enter{animation:metric-enter .32s ease-out}
+@keyframes metric-enter{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+.incident-card.state-changed{animation:incident-state-enter .42s ease-out}
+@keyframes incident-state-enter{from{box-shadow:0 0 0 3px rgba(37,99,235,.12);opacity:.68;transform:translateY(3px)}to{box-shadow:var(--shadow);opacity:1;transform:none}}
+.incident-card.state-changed.high{animation:incident-critical-enter .54s ease-out}
+@keyframes incident-critical-enter{0%{box-shadow:0 0 0 3px rgba(190,54,43,.22);transform:translateY(3px)}100%{box-shadow:var(--shadow);transform:none}}
+.incident-card.state-changed.resolved{animation:incident-resolved-enter .54s ease-out}
+@keyframes incident-resolved-enter{0%{box-shadow:0 0 0 3px rgba(13,148,136,.2);transform:translateY(3px)}100%{box-shadow:var(--shadow);transform:none}}
+@media(prefers-reduced-motion:reduce){.map-marker.incident-critical.new-critical::before,.chart-enter,.incident-card.state-changed,.incident-card.state-changed.high,.incident-card.state-changed.resolved{animation:none!important;transform:none}}
+</style>
+</head>
+<body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M4 16h10a3 3 0 1 1-3 3"/></symbol>
+ <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+ <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l4-5 4 3 6-8"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.3 4.6-8 14a1.6 1.6 0 0 0 1.4 2.4h16.6a1.6 1.6 0 0 0 1.4-2.4l-8-14a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5m0 3.5h.01"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8.5M3 3.5v5h5M3 12a9 9 0 0 0 15.5 6.2L21 15.5M21 20.5v-5h-5"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+ <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.3 3 7.4 8 9 5-1.6 8-4.7 8-9V6z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2.5"/></symbol>
+ <symbol id="i-sensor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+ <symbol id="i-particles" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="16" cy="5" r="2"/><circle cx="13" cy="13" r="3"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="19" r="2"/></symbol>
+ <symbol id="i-gas" viewBox="0 0 24 24"><path d="M9 7h6m-3 0v5m-7 5c0-3.1 4-6 7-12 3 6 7 8.9 7 12a7 7 0 0 1-14 0z"/></symbol>
+ <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a5 5 0 1 1-4 0zM12 9v8"/><circle cx="12" cy="19" r="1.5"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3C9 8 5 12.2 5 16a7 7 0 0 0 14 0c0-3.8-4-8-7-13zM9 17a3 3 0 0 0 3 3"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+ <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+ <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+ <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+ <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M9 15h15a4 4 0 1 0-4-4M9 21h21a4 4 0 1 1-4 4M9 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="12" r="2.2" fill="#fff" opacity=".9"/></svg><div class="brand-text"><strong>AirQuality</strong><span>Monitoring</span></div></div>
+    <div class="nav-label"><span>Surveillance</span></div>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#overview" class="active" data-tip="Vue d’ensemble"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="lbl">Vue d’ensemble</span></a>
+      <a href="#network" data-tip="Réseau de capteurs"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span class="lbl">Réseau de capteurs</span></a>
+      <a href="#evolution" data-tip="Évolution des mesures"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span class="lbl">Évolution des mesures</span></a>
+      <a href="#latest" data-tip="Dernières mesures"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span class="lbl">Dernières mesures</span></a>
+      <a href="#incidents" data-tip="Incidents"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Incidents</span><span id="nav-incident-count" class="nav-count" hidden>0</span></a>
+      <a href="#anomalies" data-tip="Anomalies détectées"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span class="lbl">Anomalies détectées</span><span class="nav-count" id="nav-anomaly-count" hidden>0</span></a>
+    </nav>
+    <div class="side-foot"><strong><span class="side-dot" id="api-dot"></span><span id="api-state">Connexion à l’API…</span></strong><small id="auto-state">Actualisation toutes les 5 s</small></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="top-left"><button class="toggle" id="toggle" type="button" aria-label="Masquer ou afficher le menu" aria-expanded="true" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      <div class="crumb"><span>AirQuality</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><strong>Monitoring</strong></div></div>
+      <div class="top-actions"><span id="updated-at" class="top-time">En attente des données</span><button id="bell" type="button" class="btn-icon" aria-label="Incidents actifs" aria-expanded="false" aria-controls="notice-panel"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span id="bell-count" hidden>0</span></button><button id="refresh" class="btn-icon" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn-label">Actualiser</span></button></div>
+      <section class="notice-panel" id="notice-panel" aria-label="Gestion des incidents" hidden>
+        <div class="notice-head"><div><strong>Centre d’incidents</strong><small id="notice-summary">Incidents à surveiller · tous les capteurs</small></div><button id="view-incidents" type="button" class="link-btn">Voir le suivi →</button></div>
+        <div class="notice-settings">
+          <div class="notice-setting-row"><label for="popup-mode">Alertes à l’écran</label><select id="popup-mode"><option value="smart" selected>Intelligentes</option><option value="high">Élevées uniquement</option><option value="off">Mode silencieux</option></select></div>
+          <small id="popup-policy">Ouverture, escalade, rappel ou résolution uniquement.</small>
+          <div class="sound-setting"><label for="incident-sound"><input type="checkbox" id="incident-sound"> Son pour nouvelles alertes élevées</label><span class="subtle" id="sound-state">Désactivé</span></div>
+        </div>
+        <div id="notice-list" class="notice-list"><div class="empty">En attente des incidents…</div></div>
+      </section>
+    </header>
+    <main class="main">
+      <section id="overview">
+        <div class="head"><div><h1>Surveillance de la qualité de l’air</h1><p>Suivi des mesures issues des capteurs et des anomalies détectées.</p></div><span class="live-badge" id="live-badge" role="status">En attente</span></div>
+        <section class="hero" aria-label="Résumé de la source de données">
+          <svg class="hero-wave" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 80C50 20 100 130 160 76S270 22 330 78 450 128 600 60"/><path class="w2" d="M0 96C60 48 110 138 180 94S290 50 360 96 470 132 600 84"/></svg>
+          <span class="hero-orb" aria-hidden="true"></span>
+          <div class="hero-main"><div class="hero-icon"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg></div><div class="hero-data"><span class="hero-caption">Surveillance en temps réel</span><strong>Qualité de l’air</strong><span class="hero-sub" id="hero-sub">Suivi environnemental en temps réel</span></div></div>
+          <div class="hero-stats">
+            <div class="hero-stat"><small>Capteurs</small><b id="hero-sensors">—</b></div>
+            <div class="hero-stat"><small>Dernière mesure</small><b id="hero-age">—</b></div>
+            <div class="hero-stat"><small>Anomalies</small><b id="hero-anom">—</b></div>
+          </div>
+          <div class="hero-pills"><span class="hero-pill"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Lecture seule</span><span class="hero-pill live" id="hero-api"><i></i><span id="hero-api-text">Connexion…</span></span></div>
+        </section>
+        <section class="control-panel" aria-label="Filtres des mesures">
+          <div class="filters"><div class="select-box"><label for="sensor-filter">Capteur</label><select id="sensor-filter"><option value="">Tous les capteurs</option></select></div><div class="select-box"><label for="period-filter">Période</label><select id="period-filter"><option value="15">15 dernières minutes</option><option value="60">1 dernière heure</option><option value="360">6 dernières heures</option><option value="1440">24 dernières heures</option></select></div></div>
+          <button id="auto-toggle" class="auto-btn" aria-pressed="true" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Auto · 5 s</span></button>
+        </section>
+        <div class="details-hint" id="details-hint" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span id="details-message"></span></div>
+        <section class="alert" id="error" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Impossible d’actualiser les mesures.</strong><p id="error-message"></p></div></section>
+        <div class="kpis" aria-label="Indicateurs principaux">
+          <div class="kpi"><div class="kpi-copy"><label>Mesures traitées</label><strong id="total-rows">—</strong><small>Sur la période sélectionnée</small></div><div class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-db"/></svg></div></div>
+          <div class="kpi"><div class="kpi-copy"><label>Mesures valides</label><strong id="valid-rows">—</strong><small id="valid-detail">Part des mesures validées</small></div><div class="kpi-icon teal"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div></div>
+          <div class="kpi"><div class="kpi-copy"><label>Anomalies détectées</label><strong id="anomaly-count">—</strong><small>Événements dans la période</small></div><div class="kpi-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></div></div>
+          <div class="kpi small-value"><div class="kpi-copy"><label>Dernière mesure</label><strong id="latest-age">—</strong><small id="latest-time">Heure de l’événement</small></div><div class="kpi-icon slate"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div></div>
+        </div>
+        <div class="section-heading"><div><h2>Indicateurs de qualité de l’air</h2><p>Moyennes valides sur la période et dernière valeur enregistrée.</p></div><span class="subtle" id="latest-measure-caption">Dernière ligne : —</span></div>
+        <div class="measurements" id="measure-cards" aria-label="Mesures de qualité de l’air"></div>
+      </section>
+      <section id="network" class="section-gap">
+        <div class="section-heading"><div><h2>Réseau de capteurs</h2><p>Positions géographiques et activité récente, indépendantes de la période sélectionnée.</p></div><span class="subtle">Activité récente : dernière mesure ≤ 30 s</span></div>
+        <div class="health-strip">
+          <div class="health-card"><span class="status-dot"></span><div><strong id="network-total">—</strong><small>Capteurs enregistrés</small></div></div>
+          <div class="health-card"><span class="status-dot active"></span><div><strong id="network-active">—</strong><small>Mesures récentes</small></div></div>
+          <div class="health-card"><span class="status-dot stale"></span><div><strong id="network-stale">—</strong><small>Sans mesure récente</small></div></div>
+          <div class="health-card"><span class="status-dot unknown"></span><div><strong id="network-unknown">—</strong><small>Jamais de mesure / inconnus</small></div></div>
+        </div>
+        <div class="network-grid">
+          <section class="panel"><div class="panel-head"><div><h3>Localisation des stations</h3><p>Cliquez sur une station pour afficher ses mesures.</p></div><button id="map-tiles-toggle" class="btn-icon" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Fond de carte</span></button></div>
+            <div class="map-wrap">
+              <div id="sensor-map" class="map-canvas" aria-label="Carte interactive des coordonnées des capteurs">
+                <div class="map-layer" id="map-tiles"></div><div class="map-layer" id="map-pins" style="pointer-events:auto"></div>
+                <span class="map-mode" id="map-mode">Positions GPS · sans fond</span>
+                <div class="map-controls"><button type="button" id="map-zoom-in" class="btn-icon" aria-label="Zoom avant">+</button><button type="button" id="map-zoom-out" class="btn-icon" aria-label="Zoom arrière">−</button><button type="button" id="map-reset" class="btn-icon" aria-label="Recentrer la carte"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg></button></div>
+                <span class="map-source" id="map-source">Coordonnées PostgreSQL</span>
+              </div>
+              <div class="map-bottom"><small id="map-info">Sélectionnez une station. Fond OpenStreetMap facultatif (Internet requis).</small><a id="map-link" hidden target="_blank" rel="noopener noreferrer">Voir la position sur OpenStreetMap ↗</a></div>
+              <div class="map-incident-legend is-unavailable" id="map-incident-legend"><i class="map-legend-dot" aria-hidden="true"></i><span class="map-legend-text" id="map-incident-label">Incidents : en attente des données</span></div>
+            </div>
+          </section>
+          <section class="panel"><div class="panel-head"><div><h3>État des stations</h3><p>Dernière mesure traitée par capteur.</p></div><span class="sensor-header-count" id="network-count">—</span></div><div id="network-list" class="network-list"><div class="empty">Chargement…</div></div><div class="sensor-note">Un retard décrit l’absence de mesures récentes, pas nécessairement une panne matérielle.</div></section>
+        </div>
+      </section>
+      <section id="evolution">
+        <div class="section-heading"><div><h2>Évolution des mesures</h2><p>Historique agrégé de la période sélectionnée.</p></div></div>
+        <div class="charts-grid" style="grid-template-columns:minmax(0,1fr)">
+          <section class="panel">
+            <div class="panel-head"><div><h3 id="chart-title">PM2.5</h3><p id="chart-subtitle">Moyennes par intervalle</p></div><span id="chart-legend" class="legend-chip">PM2.5</span></div>
+            <div class="metric-tabs" id="metric-tabs" aria-label="Sélection de la mesure"></div>
+            <div class="chart-box" id="chart-box"><canvas id="main-chart" role="img" aria-label="Évolution de la mesure sélectionnée"></canvas><div id="chart-tooltip" class="chart-tooltip" hidden></div></div>
+            <div class="chart-footer"><span id="chart-count">Aucune donnée chargée</span><span>Heure UTC</span></div>
+          </section>
+
+        </div>
+      </section>
+      <section id="latest" class="section-gap">
+        <div class="section-heading"><div><h2>Dernières mesures individuelles</h2><p>Valeurs enregistrées avant agrégation, selon les filtres sélectionnés.</p></div><button id="export-measures" class="btn-icon" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>CSV</button></div>
+        <section class="panel">
+          <div class="latest-meta"><b id="latest-list-count">—</b><span>• Dernières 40 lignes au maximum · UTC</span><span id="latest-units-note">• Unités non renseignées</span></div>
+          <div class="scroll-table"><table class="latest-table"><thead><tr><th>Événement (UTC)</th><th>Capteur</th><th id="col-pm2_5">PM2.5</th><th id="col-pm10">PM10</th><th id="col-no2">NO₂</th><th id="col-o3">O₃</th><th id="col-temperature">Température</th><th id="col-humidity">Humidité</th><th>Validation</th></tr></thead><tbody id="latest-body"></tbody></table></div><div class="empty" id="latest-empty">En attente des données.</div>
+        </section>
+      </section>
+      <section id="incidents" class="section-gap">
+        <div class="section-heading"><div><h2>Gestion des incidents</h2><p>Regroupement des anomalies par capteur et catégorie.</p></div><span class="incident-global">Tous les capteurs · hors filtres</span></div>
+        <section class="panel incidents-panel">
+          <div class="panel-head incident-header"><div><h3>Suivi des incidents à surveiller</h3><p>Les anomalies restent enregistrées individuellement.</p></div><button id="incident-settings" type="button" class="btn-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Alertes</button></div>
+          <div class="incident-overview">
+            <div class="incident-stat"><span class="incident-stat-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><div><strong id="incident-active-count">—</strong><small>Actifs</small></div></div>
+            <div class="incident-stat"><span class="incident-stat-icon high"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><div><strong id="incident-high-count">—</strong><small>Sévérité élevée</small></div></div>
+            <div class="incident-stat"><span class="incident-stat-icon resolved"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><div><strong id="incident-resolved-count">—</strong><small>Résolus récents (24 h)</small></div></div>
+          </div>
+          <div class="incident-bar"><div class="incident-tabs" aria-label="Afficher les incidents"><button id="incident-tab-active" type="button" aria-pressed="true">Actifs</button><button id="incident-tab-resolved" type="button" aria-pressed="false">Résolus</button></div><small id="incident-list-label">En attente des données…</small></div>
+          <div id="incident-grid" class="incident-grid"><div class="empty">En attente des incidents…</div></div>
+          <div class="incident-foot" id="incident-policy-note">Clôture observée après une période sans répétition et une mesure valide sans anomalie. Un capteur silencieux ne suffit pas à confirmer la résolution.</div>
+        </section>
+      </section>
+      <section id="anomalies">
+        <div class="section-heading"><div><h2>Anomalies détectées</h2><p>Événements enregistrés par le pipeline de détection.</p></div></div>
+        <section class="panel"><div class="panel-head anomaly-head"><div><h3>Dernières anomalies</h3><p>50 événements les plus récents au maximum, sur la période choisie. Le filtre de sévérité agit sur ces lignes.</p></div><div class="action-row"><select id="severity-filter" aria-label="Filtrer par sévérité"><option value="">Toutes sévérités</option></select><button id="export-anomalies" type="button" class="btn-icon" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>CSV</button><span id="anomaly-list-count" class="anomaly-count">—</span></div></div>
+          <div class="scroll-table"><table><thead><tr><th>Horodatage (UTC)</th><th>Capteur</th><th>Catégorie</th><th>Type</th><th>Mesure</th><th>Valeur</th><th>Seuil enregistré</th><th>Sévérité</th></tr></thead><tbody id="anomaly-body"></tbody></table></div>
+          <div id="anomaly-empty" class="empty">En attente des données.</div>
+        </section>
+        <aside class="rule-note"><div class="section-heading"><div><h3 style="font-size:14px;margin:0;color:var(--ink)">Règles métier de détection</h3><p>Paramètres configurés dans streaming/anomaly_rules.py</p></div><span class="legend-chip">Pipeline</span></div>
+          <div class="rules-grid" id="rule-thresholds"><div class="empty">En attente des règles…</div></div>
+          <div class="rule-descriptions" id="rule-descriptions"></div>
+          <p id="rules-note" style="margin:10px 0 0">Les seuils de chaque anomalie sont ceux enregistrés lors de sa détection. Les seuils de pollution ci-dessus appartiennent au projet ; ils ne constituent pas un indice AQI ni des recommandations sanitaires.</p>
+        </aside>
+      </section>
+      <footer class="footer"><span>AirQuality Monitoring · Lecture de PostgreSQL via FastAPI</span><span>Les valeurs proviennent du pipeline ; aucun indicateur AQI n’est calculé.</span></footer>
+    </main>
+  </div>
+</div>
+<div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const node=(tag,value,cls)=>{const el=document.createElement(tag);if(value!==undefined)el.textContent=String(value);if(cls)el.className=cls;return el};
+const text=(id,v)=>{byId(id).textContent=String(v)};
+const icon=(name,cls="")=>{const span=node("span",undefined,cls);span.innerHTML='<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';return span};
+const fmtCount=n=>Number.isFinite(n)?new Intl.NumberFormat("fr-FR").format(n):"—";
+const fmtValue=n=>typeof n==="number"&&Number.isFinite(n)?new Intl.NumberFormat("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:2}).format(n):"—";
+const pretty=v=>v===null||v===undefined||v===""?"—":String(v);
+const fmtDate=(v,full=true)=>{if(!v)return"—";const d=new Date(v);if(!Number.isFinite(d.valueOf()))return"—";return new Intl.DateTimeFormat("fr-FR",full?{dateStyle:"short",timeStyle:"medium",timeZone:"UTC"}:{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC"}).format(d)};
+const metrics=[
+ {key:"pm2_5",name:"PM2.5",description:"Particules fines",color:"#2563eb",icon:"particles",unit:""},
+ {key:"pm10",name:"PM10",description:"Particules",color:"#7555c8",icon:"particles",unit:""},
+ {key:"no2",name:"NO₂",description:"Dioxyde d’azote",color:"#d17b22",icon:"gas",unit:""},
+ {key:"o3",name:"O₃",description:"Ozone",color:"#0d9488",icon:"gas",unit:""},
+ {key:"temperature",name:"Température",description:"Température de l’air",color:"#cf625a",icon:"thermo",unit:""},
+ {key:"humidity",name:"Humidité",description:"Humidité de l’air",color:"#1698bc",icon:"drop",unit:""}
+];
+const model={data:null,metric:"pm2_5",auto:true,busy:false,request:0,controller:null,lastSuccess:null,failed:false,chartPoints:[]};
+const finite=v=>typeof v==="number"&&Number.isFinite(v);
+const metricFor=key=>metrics.find(m=>m.key===key)||metrics[0];
+const activeSensor=()=>byId("sensor-filter").value;
+const period=()=>Number(byId("period-filter").value);
+function ageText(seconds){
+ if(!finite(seconds))return"—";
+ if(seconds<0)return"Horloge à vérifier";
+ if(seconds<60)return Math.floor(seconds)+" s";
+ if(seconds<3600)return Math.floor(seconds/60)+" min";
+ if(seconds<86400)return Math.floor(seconds/3600)+" h "+Math.floor(seconds/60)%60+" min";
+ return Math.floor(seconds/86400)+" j "+Math.floor(seconds/3600)%24+" h";
+}
+function seriesPoints(key){
+ return (model.data?.series??[]).map(r=>({t:new Date(r.timestamp).valueOf(),v:r[key]})).filter(p=>Number.isFinite(p.t)).sort((a,b)=>a.t-b.t);
+}
+function setLive(label,kind){text("live-badge",label);byId("live-badge").className="live-badge"+(kind?" "+kind:"")}
+function showApi(ok){
+ text("api-state",ok?"API accessible":"API indisponible");
+ byId("api-dot").className="side-dot "+(ok?"ok":"err");
+}
+function updateFreshness(){
+ if(model.failed){setLive("Actualisation échouée","error");return}
+ const data=model.data;if(!data){setLive("En attente","");text("latest-age","—");text("latest-time","Heure de l’événement");return}
+ const latest=data.summary.latest_event;
+ if(!latest){setLive("Aucune mesure sur la période","stale");text("latest-age","—");text("latest-time","Aucun événement dans la période");return}
+ const at=new Date(latest).valueOf(), server=new Date(data.server_time).valueOf();
+ const elapsedSinceFetch=model.lastSuccess===null?0:Math.max(0,(Date.now()-model.lastSuccess)/1000);
+ const age=(server-at)/1000+elapsedSinceFetch;
+ text("latest-age",ageText(age));
+ text("latest-time",fmtDate(latest,false)+" UTC");
+ if(!finite(age)||age<0)setLive("Horloge à vérifier","stale");
+ else if(!model.auto)setLive("Actualisation en pause","stale");
+ else if(age<=30)setLive("Mesures récentes","live");
+ else setLive("Aucune mesure récente","stale");
+}
+function createMeasureCards(){
+ const container=byId("measure-cards"), tabs=byId("metric-tabs");
+ for(const m of metrics){
+  const btn=node("button",undefined,"measure-card");btn.id="measure-"+m.key;btn.type="button";btn.style.setProperty("--mc",m.color);
+  btn.setAttribute("aria-pressed",String(model.metric===m.key));
+  const head=node("div",undefined,"measure-top"),title=node("div",undefined,"measure-title");
+  const ico=icon(m.icon,"measure-icon");title.append(ico,node("span",m.name));head.append(title,icon("arrow","chevron"));
+  const val=node("div",undefined,"measure-value"),value=node("span","—");value.id="value-"+m.key;
+  const unit=node("span",m.unit,"measure-unit");unit.id="unit-"+m.key;val.append(value,unit);
+  const foot=node("div",undefined,"measure-bottom");foot.append(node("small",m.description));
+  const canvas=node("canvas",undefined,"mini-chart");canvas.id="spark-"+m.key;canvas.setAttribute("aria-hidden","true");foot.append(canvas);
+  const last=node("div",undefined,"measure-latest"),lastValue=node("b","—");lastValue.id="last-"+m.key;last.append(node("span","Dernière valeur"),lastValue);btn.append(head,val,foot,last);btn.addEventListener("click",()=>{selectMetric(m.key);byId("evolution").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+  container.appendChild(btn);
+  const t=node("button",m.name);t.id="tab-"+m.key;t.type="button";t.setAttribute("aria-pressed",String(model.metric===m.key));t.addEventListener("click",()=>selectMetric(m.key));tabs.appendChild(t);
+ }
+ selectMetric(model.metric);
+}
+function selectMetric(key){
+ const changed=model.metric!==metricFor(key).key;
+ model.metric=metricFor(key).key;
+ for(const m of metrics){
+  const active=m.key===model.metric;
+  byId("measure-"+m.key).classList.toggle("selected",active);byId("measure-"+m.key).setAttribute("aria-pressed",String(active));byId("tab-"+m.key).setAttribute("aria-pressed",String(active));
+ }
+ const m=metricFor(model.metric);text("chart-title",m.name+" — évolution");text("chart-legend",m.name+(extra.units[m.key]?" · "+extra.units[m.key]:""));
+ byId("chart-legend").style.color=m.color;
+ byId("chart-tooltip").hidden=true;
+ drawMainChart();
+ if(changed){
+  const chart=byId("main-chart");
+  chart.classList.remove("chart-enter");void chart.offsetWidth;chart.classList.add("chart-enter");
+ }
+}
+function fillSensors(sensors){
+ const select=byId("sensor-filter"),signature=JSON.stringify(sensors.map(s=>[s.sensor_id,s.name]));
+ if(select.dataset.sensors===signature)return;
+ select.dataset.sensors=signature;const previous=select.value;select.replaceChildren();
+ const all=node("option","Tous les capteurs");all.value="";select.appendChild(all);
+ for(const s of sensors){const option=node("option",s.sensor_id+(s.name?" — "+s.name:""));option.value=s.sensor_id;select.appendChild(option)}
+ select.value=sensors.some(s=>s.sensor_id===previous)?previous:"";
+}
+function severityClass(v){
+ const s=String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ if(/critical|critique|high|haute|grave|error|severe|eleve/.test(s))return"high";
+ if(/warning|medium|moyen|alerte|warn|moder/.test(s))return"warning";
+ if(/faible|low/.test(s))return"low";
+ return"";
+}
+function severityLabel(v){
+ const s=String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ return ({elevee:"Élevée",moyenne:"Moyenne",faible:"Faible"})[s]??pretty(v);
+}
+function sourceAnomalies(data){return extra.data?.anomalies??data?.anomalies??[]}
+function visibleAnomalies(data){const selected=byId("severity-filter").value;return sourceAnomalies(data).filter(a=>!selected||String(a.severity??"")===selected)}
+function renderAnomalies(data){
+ if(!data)return;
+ const body=byId("anomaly-body");body.replaceChildren();
+ const all=sourceAnomalies(data),filter=byId("severity-filter"),previous=filter.value;
+ const options=[...new Set(all.map(a=>String(a.severity??"")).filter(Boolean))].sort(),sig=JSON.stringify(options);
+ if(filter.dataset.options!==sig){filter.dataset.options=sig;filter.replaceChildren();const o=node("option","Toutes sévérités");o.value="";filter.appendChild(o);for(const v of options){const opt=node("option",severityLabel(v));opt.value=v;filter.appendChild(opt)}filter.value=options.includes(previous)?previous:""}
+ const entries=visibleAnomalies(data),count=extra.data?.anomaly_count??data.anomaly_count;
+ text("anomaly-count",fmtCount(count));text("anomaly-list-count",fmtCount(entries.length)+" / "+fmtCount(count));text("nav-anomaly-count",fmtCount(count));byId("nav-anomaly-count").hidden=!count;
+ byId("export-anomalies").disabled=!entries.length;
+ byId("anomaly-empty").hidden=entries.length>0;
+ text("anomaly-empty",filter.value?"Aucune anomalie pour cette sévérité parmi les lignes disponibles.":count===0?"Aucune anomalie enregistrée sur cette période.":"Aucun détail d’anomalie disponible.");
+ for(const a of entries){
+  const tr=node("tr");
+  const values=[fmtDate(a.event_ts),pretty(a.sensor_id),pretty(a.category),pretty(a.anomaly_type),pretty(a.metric),finite(a.value)?fmtMeasure(a.value,a.metric):pretty(a.value),finite(a.threshold)?fmtMeasure(a.threshold,a.metric):"—"];
+  values.forEach((v,i)=>{tr.appendChild(node("td",v,i===3?"anomaly-desc":""))});
+  const td=node("td");td.appendChild(node("span",severityLabel(a.severity),"table-badge "+severityClass(a.severity)));tr.appendChild(td);body.appendChild(tr);
+ }
+}
+function renderData(){
+ const data=model.data;if(!data)return;
+ const s=data.summary;
+ fillSensors(data.sensors);
+ text("total-rows",fmtCount(s.total_rows));text("valid-rows",fmtCount(s.valid_rows));
+ text("valid-detail",s.total_rows>0?fmtValue(100*s.valid_rows/s.total_rows)+" % des mesures traitées":"Part des mesures validées");
+ text("anomaly-count",fmtCount(data.anomaly_count));
+ for(const m of metrics){text("value-"+m.key,fmtValue(s[m.key]));drawSpark(m)}
+ renderAnomalies(data);updateFreshness();drawMainChart();renderNetwork();
+}
+function clearMeasurements(){
+ text("total-rows","—");text("valid-rows","—");text("valid-detail","Part des mesures validées");text("anomaly-count","—");text("latest-age","—");text("latest-time","Heure de l’événement");
+ for(const m of metrics){text("value-"+m.key,"—");drawSpark(m)}
+ byId("anomaly-body").replaceChildren();byId("anomaly-empty").hidden=false;text("anomaly-empty","Chargement des mesures…");text("anomaly-list-count","—");drawMainChart();
+}
+function prepareCanvas(canvas){
+ const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+ if(w<10||h<10)return null;
+ const ratio=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ const ctx=canvas.getContext("2d");if(!ctx)return null;
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ return {ctx,w,h};
+}
+function drawSpark(m){
+ const canvas=byId("spark-"+m.key);if(!canvas)return;
+ const prepared=prepareCanvas(canvas);if(!prepared)return;
+ const {ctx,w,h}=prepared;
+ const points=seriesPoints(m.key),valid=points.filter(p=>finite(p.v));
+ if(valid.length<2)return;
+ const min=Math.min(...valid.map(p=>p.v)),max=Math.max(...valid.map(p=>p.v));
+ const delta=max-min||1;
+ const t0=points[0].t,t1=points[points.length-1].t;
+ ctx.strokeStyle=m.color;ctx.lineWidth=1.7;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();let open=false,previous=null;
+ for(const p of points){if(!finite(p.v)){open=false;previous=null;continue}if(previous!==null&&p.t-previous>(model.data?.bucket_seconds||5)*2000)open=false;previous=p.t;const x=2+(w-4)*(p.t-t0)/(t1-t0||1),y=h-4-(h-8)*(p.v-min)/delta;open?ctx.lineTo(x,y):ctx.moveTo(x,y);open=true}
+ ctx.stroke();
+}
+function drawMainChart(){
+ const canvas=byId("main-chart"),m=metricFor(model.metric);
+ const data=model.data,points=seriesPoints(m.key),valid=points.filter(p=>finite(p.v));
+ text("chart-subtitle",data?"Moyennes par tranche de "+data.bucket_seconds+" s":"Moyennes par intervalle");
+ text("chart-count",valid.length?fmtCount(valid.length)+" points disponibles":"Aucun point disponible");
+ canvas.setAttribute("aria-label",m.name+" : "+fmtCount(valid.length)+" points disponibles");
+ const prepared=prepareCanvas(canvas);model.chartPoints=[];
+ if(!prepared)return;
+ const {ctx,w,h}=prepared;
+ if(!valid.length){ctx.fillStyle="#8294ae";ctx.font="13px Segoe UI, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(data?"Aucune mesure valide sur cette période":"En attente des données",w/2,h/2,Math.max(80,w-18));return}
+ const pad={l:w<390?42:51,r:15,t:17,b:33};const pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ let min=Math.min(...valid.map(p=>p.v)),max=Math.max(...valid.map(p=>p.v));
+ const spread=max-min;const extra=spread?spread*.14:Math.max(Math.abs(max)*.08,1);min-=extra;max+=extra;
+ const first=points[0].t,last=points[points.length-1].t;const t0=first===last?first-5000:first,t1=first===last?last+5000:last;
+ const X=t=>pad.l+(t-t0)/(t1-t0)*pw,Y=v=>pad.t+(max-v)/(max-min)*ph;
+ ctx.font="10px Segoe UI, sans-serif";ctx.lineWidth=1;ctx.strokeStyle="#e6edf5";ctx.fillStyle="#7890aa";ctx.textBaseline="middle";ctx.textAlign="right";
+ for(let i=0;i<=4;i++){const y=pad.t+i*ph/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();const v=max-i*(max-min)/4;ctx.fillText(fmtValue(v),pad.l-7,y)}
+ ctx.textAlign="center";ctx.textBaseline="top";const marks=w<420?3:5;
+ for(let i=0;i<marks;i++){const t=t0+i*(t1-t0)/(marks-1);const x=X(t);ctx.fillText(fmtDate(new Date(t).toISOString(),false),x,h-pad.b+10)}
+ // Draw only observed spans. A large timestamp gap is not interpolated.
+ const gapLimit=(data?.bucket_seconds||5)*2000;
+ const ranges=[];let segment=[];let previous=null;
+ for(const p of points){if(!finite(p.v)||previous!==null&&p.t-previous>gapLimit){if(segment.length)ranges.push(segment);segment=[]}if(finite(p.v)){segment.push({x:X(p.t),y:Y(p.v),t:p.t,v:p.v});previous=p.t}else previous=null}
+ if(segment.length)ranges.push(segment);
+ ctx.strokeStyle=m.color;ctx.lineWidth=2.3;ctx.lineCap="round";ctx.lineJoin="round";
+ for(const range of ranges){
+  if(range.length>1){const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+ph);grad.addColorStop(0,m.color+"28");grad.addColorStop(1,m.color+"03");ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(range[0].x,pad.t+ph);for(const p of range)ctx.lineTo(p.x,p.y);ctx.lineTo(range[range.length-1].x,pad.t+ph);ctx.closePath();ctx.fill();ctx.beginPath();range.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}
+  if(range.length===1){ctx.fillStyle=m.color;ctx.beginPath();ctx.arc(range[0].x,range[0].y,4,0,Math.PI*2);ctx.fill()}
+  model.chartPoints.push(...range);
+ }
+}
+function hoverChart(event){
+ const tip=byId("chart-tooltip"),canvas=byId("main-chart");
+ if(!model.chartPoints.length){tip.hidden=true;return}
+ const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left;
+ const p=model.chartPoints.reduce((best,point)=>Math.abs(point.x-x)<Math.abs(best.x-x)?point:best,model.chartPoints[0]);
+ if(Math.abs(p.x-x)>30){tip.hidden=true;return}
+ tip.replaceChildren(node("span",fmtDate(new Date(p.t).toISOString())),node("strong",metricFor(model.metric).name+" : "+fmtMeasure(p.v,model.metric)));
+ tip.hidden=false;tip.style.left=Math.max(0,Math.min(rect.width-tip.offsetWidth,p.x+10))+"px";tip.style.top=Math.max(0,p.y-55)+"px";
+}
+function validateData(d){
+ return d&&typeof d==="object"&&d.summary&&Number.isFinite(d.summary.total_rows)&&Number.isFinite(d.summary.valid_rows)&&Array.isArray(d.sensors)&&Array.isArray(d.series)&&Array.isArray(d.anomalies)&&Number.isFinite(d.anomaly_count)&&Number.isFinite(d.bucket_seconds)&&typeof d.server_time==="string";
+}
+async function refresh(force=false){
+ if(model.busy&&!force)return;
+ if(model.controller)model.controller.abort();
+ const id=++model.request,controller=new AbortController();model.controller=controller;model.busy=true;
+ byId("refresh").disabled=true;byId("refresh").classList.add("spin");
+ const params=new URLSearchParams({minutes:String(period())});if(activeSensor())params.set("sensor_id",activeSensor());
+ try{
+  const r=await fetch("/api/monitoring?"+params.toString(),{cache:"no-store",signal:controller.signal});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const data=await r.json();if(!validateData(data))throw new Error("Format JSON inattendu");
+  if(id!==model.request)return;
+  model.data=data;model.lastSuccess=Date.now();model.failed=false;byId("error").hidden=true;showApi(true);
+  text("updated-at","Actualisé à "+new Intl.DateTimeFormat("fr-FR",{timeStyle:"medium"}).format(new Date()));renderData();await refreshDetails(params,id,controller.signal);
+ }catch(err){
+  if(id!==model.request||err.name==="AbortError")return;
+  model.failed=true;extra.failed=true;extra.pendingAlerts.clear();renderNetwork();renderNotices();showApi(false);byId("error").hidden=false;
+  text("error-message","Vérifiez que le serveur Monitoring et PostgreSQL sont démarrés. "+err.message+(model.data?" · Les dernières valeurs chargées restent affichées.":""));
+  setLive("Actualisation échouée","error");
+ }finally{
+  if(id===model.request){model.busy=false;byId("refresh").disabled=false;byId("refresh").classList.remove("spin")}
+ }
+}
+function filterChanged(){
+ model.data=null;extra.data=null;model.failed=false;model.lastSuccess=null;renderLatestRows();renderNetwork();
+ clearMeasurements();setLive("Chargement","");refresh(true);
+}
+function toggleAuto(){
+ model.auto=!model.auto;
+ const btn=byId("auto-toggle");btn.classList.toggle("paused",!model.auto);btn.setAttribute("aria-pressed",String(model.auto));btn.replaceChildren(icon(model.auto?"pause":"play"),node("span",model.auto?"Auto · 5 s":"En pause"));
+ text("auto-state",model.auto?"Actualisation toutes les 5 s":"Actualisation en pause");
+ updateFreshness();if(model.auto)refresh(true);
+}
+byId("refresh").addEventListener("click",()=>refresh(true));
+byId("sensor-filter").addEventListener("change",filterChanged);byId("period-filter").addEventListener("change",filterChanged);byId("auto-toggle").addEventListener("click",toggleAuto);
+byId("main-chart").addEventListener("pointermove",hoverChart);byId("main-chart").addEventListener("pointerleave",()=>{byId("chart-tooltip").hidden=true});
+for(const a of document.querySelectorAll(".nav a"))a.addEventListener("click",()=>{for(const other of document.querySelectorAll(".nav a"))other.classList.toggle("active",other===a)});
+// Added monitoring data. The original endpoint still manages period aggregates.
+const extra={data:null,lastSuccess:null,failed:false,pending:false,incidents:[],incidentStats:{},incidentReady:false,incidentPrevious:new Map(),reminders:new Map(),incidentTab:"active",motion:{pulseSensors:new Set(),changedIncidents:new Set()},policy:{quiet_seconds:120,reminder_seconds:900,medium_confirmation:2},initialized:false,toastTimer:null,ringTimer:null,popupMode:"smart",lastToastAt:null,lastToastUrgent:false,pendingAlerts:new Map(),soundEnabled:false,audioContext:null,lastSoundAt:null,map:{tiles:false,zoom:null,center:null,tileKey:"",tileFailed:false,signature:""},units:{}};
+const fmtMeasure=(value,key)=>finite(value)?fmtValue(value)+(extra.units[key]?" "+extra.units[key]:""):"—";
+function computeAge(stamp){
+ if(!stamp||!model.data)return null;
+ const last=extra.lastSuccess??model.lastSuccess;const elapsed=last===null?0:Math.max(0,(Date.now()-last)/1000);
+ const server=new Date(extra.data?.server_time??model.data.server_time).valueOf(),event=new Date(stamp).valueOf();
+ return Number.isFinite(server-event)?(server-event)/1000+elapsed:null;
+}
+function sensorActivity(stamp){
+ const age=computeAge(stamp);
+ return age===null||age<0?{kind:"unknown",label:stamp?"Horloge à vérifier":"Sans mesure",age}:age<=30?{kind:"active",label:"Récente",age}:{kind:"stale",label:"En retard",age};
+}
+function sRows(){return extra.data?.sensor_latest??(model.data?.sensors??[]).map(s=>({...s,latest_event:null}))}
+function selectStation(id){
+ const select=byId("sensor-filter");
+ select.value=id;
+ if(select.value!==id)return;
+ filterChanged();
+ byId("overview").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function updateUnits(units){
+ extra.units={};
+ for(const m of metrics){const v=units?.[m.key];if(typeof v==="string"&&v.trim().length<=20&&v.trim())extra.units[m.key]=v.trim();
+  text("unit-"+m.key,extra.units[m.key]??"");
+  text("col-"+m.key,m.name+(extra.units[m.key]?" ("+extra.units[m.key]+")":""));
+ }
+ text("latest-units-note",Object.keys(extra.units).length===metrics.length?"• Unités issues du projet":"• Certaines unités non renseignées");
+ const selected=metricFor(model.metric);text("chart-legend",selected.name+(extra.units[selected.key]?" · "+extra.units[selected.key]:""));
+}
+function renderRules(rules){
+ const grid=byId("rule-thresholds"),list=byId("rule-descriptions");grid.replaceChildren();list.replaceChildren();
+ if(!rules||!rules.pollution_thresholds){grid.appendChild(node("div","Règles de détection indisponibles.","empty"));return}
+ for(const m of metrics){
+  const value=rules.pollution_thresholds[m.key];if(!finite(value))continue;
+  const card=node("div",undefined,"rule-card");card.append(node("small",m.name),node("strong",fmtValue(value)),node("span",extra.units[m.key]??""));grid.appendChild(card);
+ }
+ const entries=[
+  ["Dépassement de seuil","Valeur strictement supérieure au seuil métier ; sévérité élevée au-delà de 2 fois ce seuil."],
+  ["Pic soudain",rules.spike_metrics.map(k=>metricFor(k).name).join(", ")+" : valeur supérieure à "+rules.spike_factor+" fois la moyenne glissante 1 h, sur au moins "+rules.spike_min_samples+" mesures antérieures."],
+  ["Capteur bloqué","Les six valeurs non nulles sont identiques pendant au moins "+rules.stuck_repeat+" mesures consécutives."],
+  ["Capteur silencieux","Écart entre deux mesures supérieur à max("+rules.silence_min_seconds+" s, "+rules.silence_factor+" × intervalle habituel). Détecté à la prochaine mesure ; distinct du suivi d’activité à 30 s."],
+  ["Validation des mesures","Valeur impossible, valeur manquante ou incohérence entre PM2.5 et PM10."]
+ ];
+ for(const [title,description] of entries){const e=node("div",undefined,"rule-description");e.append(node("strong",title),node("p",description));list.appendChild(e)}
+}
+function renderMetricLatest(){
+ const rows=extra.data?.latest_measurements??[];
+ const latest=rows[0]??null; // The last individual row, not a synthetic composite.
+ for(const m of metrics){
+  text("last-"+m.key,latest?fmtMeasure(latest[m.key],m.key):"—");
+  byId("last-"+m.key).title=latest?pretty(latest.sensor_id)+" · "+fmtDate(latest.event_ts)+" UTC"+(latest.is_valid===false?" · mesure non valide":""):"Aucune mesure";
+ }
+ text("latest-measure-caption",latest?"Dernière ligne : "+pretty(latest.sensor_id)+" · "+fmtDate(latest.event_ts)+" UTC"+(latest.is_valid===false?" · non valide":""):"Dernière ligne : aucune mesure disponible");
+}
+function criticalSensorIds(){
+ if(!extra.incidentReady||extra.failed)return new Set();
+ return new Set(extra.incidents.filter(i=>isOpen(i)&&isHigh(i)).map(i=>String(i.sensor_id)));
+}
+function renderNetwork(){
+ const rows=sRows(),counts={active:0,stale:0,unknown:0},critical=criticalSensorIds();
+ const known=extra.incidentReady&&!extra.failed;
+ byId("map-incident-legend").classList.toggle("is-unavailable",!known);
+ byId("map-incident-legend").classList.toggle("is-clear",known&&critical.size===0);
+ text("map-incident-label",known?(critical.size?critical.size+" capteur(s) avec incident élevé actif":"Aucun capteur avec incident élevé actif"):"Incidents : état non actualisé");
+ text("network-total",model.data?fmtCount(rows.length):"—");text("network-count",model.data?fmtCount(rows.length)+" stations":"—");
+ const list=byId("network-list"),listScroll=list.scrollTop;list.replaceChildren();
+ for(const s of rows){
+  const status=extra.data&&!extra.failed?sensorActivity(s.latest_event):{kind:"unknown",label:"Non vérifiée",age:null};
+  counts[status.kind]++;
+  const elevated=critical.has(String(s.sensor_id));
+  const btn=node("button",undefined,"station"+(activeSensor()===s.sensor_id?" selected":"")+(elevated?" incident-critical":""));btn.type="button";btn.setAttribute("aria-pressed",String(activeSensor()===s.sensor_id));
+  const body=node("div",undefined,"station-body");body.append(node("strong",s.sensor_id+(s.name?" · "+s.name:"")),node("small",pretty(s.zone_type)));
+  if(elevated){const indicator=node("span",undefined,"station-critical-label");indicator.append(icon("alert"),node("span","Incident élevé actif"));body.append(indicator)}
+  const state=node("div",undefined,"station-state");state.append(node("span",status.label,"health-badge "+status.kind),node("small",status.age===null?"—":ageText(status.age)));
+  btn.append(icon("sensor","sensor-card-icon"),body,state);btn.addEventListener("click",()=>selectStation(s.sensor_id));list.appendChild(btn);
+ }
+ if(!rows.length)list.appendChild(node("div","Aucun capteur enregistré.","empty"));
+ text("network-active",extra.data&&!extra.failed?fmtCount(counts.active):"—");
+ text("network-stale",extra.data&&!extra.failed?fmtCount(counts.stale):"—");
+ text("network-unknown",extra.data&&!extra.failed?fmtCount(counts.unknown):"—");
+ list.scrollTop=listScroll;
+ drawSensorMap();
+}
+function coords(s){
+ const lat=s.lat,lon=s.lon;
+ return finite(lat)&&finite(lon)&&Math.abs(lat)<=85&&Math.abs(lon)<=180?{lat,lon}:null;
+}
+function world(lat,lon,z){
+ const size=256*2**z;
+ return {x:(lon+180)/360*size,y:(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*size};
+}
+function unworld(x,y,z){const size=256*2**z;return {lat:Math.atan(Math.sinh(Math.PI*(1-2*y/size)))*180/Math.PI,lon:x/size*360-180}}
+function fitMap(points,w,h){
+ let z=16;const p=points.map(s=>coords(s));if(!p.length)return null;
+ const bounds=z=>{const a=p.map(c=>world(c.lat,c.lon,z));return {minX:Math.min(...a.map(c=>c.x)),maxX:Math.max(...a.map(c=>c.x)),minY:Math.min(...a.map(c=>c.y)),maxY:Math.max(...a.map(c=>c.y))}};
+ for(;z>2;z--){const b=bounds(z);if(b.maxX-b.minX<Math.max(90,w-100)&&b.maxY-b.minY<Math.max(75,h-85))break}
+ const b=bounds(z);return {z,center:unworld((b.minX+b.maxX)/2,(b.minY+b.maxY)/2,z)};
+}
+function drawSensorMap(){
+ const map=byId("sensor-map"),pins=byId("map-pins"),tiles=byId("map-tiles"),rect=map.getBoundingClientRect(),w=rect.width,h=rect.height;
+ if(w<20||h<20)return;
+ const rows=sRows().filter(s=>coords(s));const signature=rows.map(s=>s.sensor_id+":"+s.lat+":"+s.lon).join("|");
+ if(signature!==extra.map.signature){extra.map.signature=signature;extra.map.zoom=null;extra.map.center=null}
+ const fitted=fitMap(rows,w,h);
+ if(!fitted){pins.replaceChildren();tiles.replaceChildren();extra.map.tileKey="";text("map-info","Aucune position GPS disponible.");byId("map-link").hidden=true;return}
+ const z=extra.map.zoom??fitted.z,center=extra.map.center??fitted.center,mid=world(center.lat,center.lon,z);
+ const left=mid.x-w/2,top=mid.y-h/2;
+ const tileKey=[extra.map.tiles,z,Math.round(left),Math.round(top),Math.round(w),Math.round(h)].join("|");
+ if(extra.map.tileKey!==tileKey){
+  extra.map.tileKey=tileKey;tiles.replaceChildren();extra.map.tileFailed=false;
+  if(extra.map.tiles){
+   text("map-mode","OpenStreetMap");byId("map-source").replaceChildren(node("span","© "),Object.assign(node("a","OpenStreetMap"),{href:"https://www.openstreetmap.org/copyright",target:"_blank",rel:"noopener noreferrer"}));
+   const n=2**z;
+   for(let x=Math.floor(left/256);x<=Math.floor((left+w)/256);x++)for(let y=Math.floor(top/256);y<=Math.floor((top+h)/256);y++){
+    if(y<0||y>=n)continue;const img=node("img");img.alt="";img.decoding="async";img.style.left=(x*256-left)+"px";img.style.top=(y*256-top)+"px";
+    img.addEventListener("error",()=>{if(extra.map.tileKey!==tileKey)return;extra.map.tileFailed=true;text("map-mode","Fond indisponible · positions GPS");img.hidden=true});
+    img.src="https://tile.openstreetmap.org/"+z+"/"+((x%n+n)%n)+"/"+y+".png";tiles.appendChild(img);
+   }
+  }else{text("map-mode","Positions GPS · sans fond");text("map-source","Coordonnées PostgreSQL")}
+ }
+ pins.replaceChildren();
+ const critical=criticalSensorIds();
+ for(const s of rows){
+  const point=world(s.lat,s.lon,z),px=point.x-left,py=point.y-top;if(px<14||py<14||px>w-14||py>h-14)continue;
+  const status=extra.data&&!extra.failed?sensorActivity(s.latest_event):{kind:"unknown",label:"Non vérifiée"};
+  const elevated=critical.has(String(s.sensor_id)),pulse=elevated&&extra.motion.pulseSensors.has(String(s.sensor_id));
+  const marker=node("button",undefined,"map-marker "+status.kind+(activeSensor()===s.sensor_id?" selected":"")+(elevated?" incident-critical":"")+(pulse?" new-critical":""));marker.type="button";marker.style.left=px+"px";marker.style.top=py+"px";marker.title=s.sensor_id+" · "+pretty(s.name)+" · "+status.label+(elevated?" · Incident élevé actif":"");marker.setAttribute("aria-label",marker.title);
+  marker.append(icon(elevated?"alert":"sensor"),node("span",s.sensor_id,"map-label"));marker.addEventListener("click",()=>selectStation(s.sensor_id));pins.appendChild(marker);
+ }
+ const selected=rows.find(s=>s.sensor_id===activeSensor());const link=byId("map-link");link.hidden=!selected;
+ if(selected){link.href="https://www.openstreetmap.org/?mlat="+selected.lat+"&mlon="+selected.lon+"#map=15/"+selected.lat+"/"+selected.lon;text("map-info",selected.sensor_id+" · "+selected.lat.toFixed(5)+"°, "+selected.lon.toFixed(5)+"°")}
+ else text("map-info",rows.length+" position(s) GPS · sélectionnez une station");
+}
+function zoomMap(delta){
+ const rect=byId("sensor-map").getBoundingClientRect(),fit=fitMap(sRows().filter(s=>coords(s)),rect.width,rect.height);
+ if(!fit)return;extra.map.center=extra.map.center??fit.center;extra.map.zoom=Math.max(2,Math.min(18,(extra.map.zoom??fit.z)+delta));drawSensorMap();
+}
+function renderLatestRows(){
+ const data=extra.data?.latest_measurements??[],body=byId("latest-body");body.replaceChildren();text("latest-list-count",fmtCount(data.length)+" mesure(s)");
+ byId("export-measures").disabled=!data.length||extra.failed;byId("latest-empty").hidden=data.length>0;
+ text("latest-empty",extra.failed?"Détails indisponibles.":extra.data?"Aucune mesure dans cette période.":"En attente des données.");
+ for(const a of data){
+  const tr=node("tr");tr.append(node("td",fmtDate(a.event_ts)),node("td",pretty(a.sensor_id)));
+  for(const m of metrics)tr.append(node("td",fmtValue(a[m.key])));
+  const td=node("td");td.append(node("span",a.is_valid===true?"Valide":a.is_valid===false?"Non valide":"Inconnue","table-badge "+(a.is_valid===true?"valid-pill":a.is_valid===false?"invalid-pill":"")));tr.append(td);body.appendChild(tr);
+ }
+ renderMetricLatest();
+}
+// Incidents are reconstructed by PostgreSQL, outside the currently selected filters.
+// The bell is an active-incident counter, not an accumulating unread-event counter.
+const POPUP_COOLDOWN_MS=60000;
+const HIGH_SOUND_COOLDOWN_MS=60000;
+const incidentKey=i=>String(i.incident_id);
+const isOpen=i=>i&&i.status!=="resolved";
+const isHigh=i=>severityClass(i?.severity)==="high";
+const isMedium=i=>severityClass(i?.severity)==="warning";
+const isSignificant=i=>isHigh(i)||isMedium(i);
+const isConfirmed=i=>isHigh(i)||(isMedium(i)&&Number(i.medium_samples)>=extra.policy.medium_confirmation);
+const categoryName=i=>({"pollution":"Pollution","panne_capteur":"Panne capteur"})[i.category]??pretty(i.category);
+const incidentTime=i=>isOpen(i)?i.last_event:i.resolved_at;
+const incidentTitle=i=>pretty(i.sensor_id)+" — "+categoryName(i);
+const alertTypeName=t=>({opened:"Nouvel incident",escalated:"Escalade de sévérité",confirmed:"Incident confirmé",reminder:"Incident persistant",resolved:"Incident résolu"})[t]??"Incident";
+function incidentState(i){
+ if(!isOpen(i))return ["Résolu","resolved"];
+ if(i.status==="awaiting_confirmation")return ["Résolution à confirmer","waiting"];
+ if(isMedium(i)&&!isConfirmed(i))return ["En observation","waiting"];
+ return ["En cours",isHigh(i)?"high":""];
+}
+function significantActive(){return extra.incidents.filter(i=>isOpen(i)&&isSignificant(i))}
+function newestResolved(){return extra.incidents.filter(i=>!isOpen(i)&&isSignificant(i)).sort((a,b)=>Date.parse(b.resolved_at)-Date.parse(a.resolved_at))}
+function stateBadge(i){const [label,style]=incidentState(i);return node("span",label,"incident-state "+style)}
+function incidentTypes(i){return (Array.isArray(i.anomaly_types)?i.anomaly_types:[]).map(v=>pretty(v).replaceAll("_"," ")).join(" · ")}
+function metricNames(i){return (Array.isArray(i.metrics)?i.metrics:[]).map(v=>metricFor(v)?.key===v?metricFor(v).name:pretty(v)).join(", ")}
+function incidentCard(i){
+ const resolved=!isOpen(i),card=node("div",undefined,"incident-card "+(resolved?"resolved":isHigh(i)?"high":"")+(extra.motion.changedIncidents.has(incidentKey(i))?" state-changed":""));
+ const top=node("div",undefined,"incident-card-top"),ident=node("div",undefined,"incident-card-ident"),copy=node("div");
+ copy.append(node("strong",incidentTitle(i)),node("small","Ouverture · "+fmtDate(i.opened_at)+" UTC"));
+ ident.append(icon(resolved?"check":"alert","notice-mark"),copy);top.append(ident,stateBadge(i));card.append(top);
+ const stats=node("div",undefined,"incident-card-body"),total=node("div");total.append(node("strong",fmtCount(Number(i.event_count))),node("small"," anomalies regroupées"));
+ const sev=node("span",severityLabel(i.severity),"table-badge "+severityClass(i.severity));stats.append(total,sev);card.append(stats);
+ const details=incidentTypes(i);const measures=metricNames(i);if(details||measures)card.append(node("p",details+(details&&measures?" · ":"")+measures,"incident-types"));
+ card.append(node("p",(resolved?"Résolution observée : ":"Dernière anomalie : ")+fmtDate(incidentTime(i))+" UTC","incident-types"));
+ return card;
+}
+function miniIncident(i){
+ const resolved=!isOpen(i),item=node("div",undefined,"notice-item "+(resolved?"resolved":isHigh(i)?"high":"")),info=node("div",undefined,"notice-copy"),title=node("div",undefined,"notice-incident-title");
+ title.append(node("strong",incidentTitle(i)),stateBadge(i));info.append(title);
+ info.append(node("small",(resolved?"Résolu : ":"Dernière anomalie : ")+fmtDate(incidentTime(i))+" UTC"));
+ const meta=node("div",undefined,"notice-meta");meta.append(node("span",severityLabel(i.severity),"table-badge "+severityClass(i.severity)),node("span",fmtCount(Number(i.event_count))+" anomalies","notice-event-count"));info.append(meta);
+ item.append(icon(resolved?"check":"alert","notice-mark"),info);return item;
+}
+function renderIncidentPanel(){
+ const known=extra.incidentReady&&!extra.failed,active=significantActive(),closed=newestResolved(),elevated=active.filter(isHigh).length;
+ text("incident-active-count",known?fmtCount(active.length):"—");text("incident-high-count",known?fmtCount(elevated):"—");text("incident-resolved-count",known?fmtCount(Number(extra.incidentStats.resolved_significant_24h??closed.length)):"—");
+ const rows=extra.incidentTab==="resolved"?closed:active,grid=byId("incident-grid"),pos=grid.scrollTop;
+ grid.replaceChildren();
+ text("incident-list-label",!known?"État non actualisé":rows.length+" incident"+(rows.length===1?"":"s")+(extra.incidentTab==="resolved"?" récent(s) · 20 maximum":" à surveiller"));
+ if(!known)grid.appendChild(node("div",extra.failed?"État indisponible · dernière consultation affichée si disponible.":"Le serveur doit renvoyer les incidents.","empty"));
+ if(!rows.length&&known)grid.appendChild(node("div",extra.incidentTab==="resolved"?"Aucun incident significatif résolu récemment.":"Aucun incident significatif actif.","empty"));
+ for(const i of rows)grid.appendChild(incidentCard(i));grid.scrollTop=pos;
+ text("incident-policy-note","Regroupement par capteur et catégorie. Confirmation moyenne : "+extra.policy.medium_confirmation+" mesures distinctes. Clôture observée après "+(extra.policy.quiet_seconds/60)+" min sans répétition et une mesure valide sans anomalie ; pas de clôture sur simple absence de données. Rappel toutes les "+(extra.policy.reminder_seconds/60)+" min. Incidents faibles : historique uniquement.");
+}
+function renderNotices(){
+ const active=significantActive(),closed=newestResolved(),known=extra.incidentReady&&!extra.failed,elevated=active.some(isHigh);
+ const badge=byId("bell-count"),nav=byId("nav-incident-count"),bell=byId("bell");
+ badge.hidden=!known||!active.length;text("bell-count",active.length>99?"99+":active.length);
+ if(nav){nav.hidden=!known||!active.length;text("nav-incident-count",active.length)}
+ bell.classList.toggle("is-critical",known&&elevated);bell.classList.toggle("is-attention",known&&!elevated&&active.length>0);bell.classList.toggle("is-stale",!known);
+ bell.setAttribute("aria-label",known?active.length+" incidents actifs à surveiller":"État des incidents indisponible");
+ text("notice-summary",known?active.length+" incident(s) actif(s) · tous les capteurs":"État des incidents non actualisé");
+ const list=byId("notice-list"),pos=list.scrollTop;list.replaceChildren();
+ if(!known)list.appendChild(node("div",extra.failed?"Actualisation indisponible. Les derniers incidents peuvent être anciens.":"Redémarrez le serveur avec la version incidents.","empty"));
+ if(active.length){list.append(node("div","Incidents actifs","notice-subhead"));for(const i of active)list.appendChild(miniIncident(i))}
+ else if(known)list.appendChild(node("div","Aucun incident significatif actif.","empty"));
+ if(closed.length){list.append(node("div","Résolutions récentes","notice-subhead"));for(const i of closed.slice(0,5))list.appendChild(miniIncident(i))}
+ list.scrollTop=pos;renderIncidentPanel();
+}
+function setIncidentTab(tab){
+ extra.incidentTab=tab==="resolved"?"resolved":"active";
+ byId("incident-tab-active").setAttribute("aria-pressed",String(extra.incidentTab==="active"));
+ byId("incident-tab-resolved").setAttribute("aria-pressed",String(extra.incidentTab==="resolved"));renderIncidentPanel();
+}
+function soundStatus(message){text("sound-state",message)}
+async function setIncidentSound(enabled){
+ extra.soundEnabled=false;
+ if(!enabled){soundStatus("Désactivé");return}
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error("Audio non disponible");
+  extra.audioContext=extra.audioContext||new Audio();await extra.audioContext.resume();
+  if(!byId("incident-sound").checked)return;
+  extra.soundEnabled=extra.audioContext.state==="running";
+  if(!extra.soundEnabled)throw new Error("Audio bloqué");
+  soundStatus("Activé");
+ }catch(e){extra.soundEnabled=false;byId("incident-sound").checked=false;soundStatus("Indisponible")}
+}
+function playCriticalSound(){
+ const ctx=extra.audioContext,now=Date.now();
+ if(!extra.soundEnabled||!ctx||ctx.state!=="running"||(extra.lastSoundAt!==null&&now-extra.lastSoundAt<HIGH_SOUND_COOLDOWN_MS))return;
+ try{
+  const oscillator=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;
+  oscillator.type="sine";oscillator.frequency.setValueAtTime(660,t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(0.055,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.19);gain.gain.linearRampToValueAtTime(0,t+.22);
+  oscillator.connect(gain);gain.connect(ctx.destination);oscillator.start(t);oscillator.stop(t+.23);oscillator.onended=()=>{oscillator.disconnect();gain.disconnect()};
+  extra.lastSoundAt=now;
+ }catch(e){/* Audio failure must never interrupt monitoring. */}
+}
+function criticalTransition(event){return isHigh(event.incident)&&(event.type==="opened"||event.type==="escalated"||event.type==="confirmed")}
+function toastFor(events){
+ if(!events.length)return;
+ const region=byId("toast-region");region.replaceChildren();
+ const critical=events.some(criticalTransition),high=events.some(e=>isHigh(e.incident)&&e.type!=="resolved");
+ const resolved=events.every(e=>e.type==="resolved");
+ const wrap=node("div",undefined,"toast"+(resolved?" resolved":high?" high":"")),content=node("div",undefined,"notice-copy");
+ const one=events[0];
+ if(events.length===1){
+  content.append(node("strong",alertTypeName(one.type)+" · "+pretty(one.incident.sensor_id)),node("p",categoryName(one.incident)+" · "+severityLabel(one.incident.severity)+" · "+fmtCount(Number(one.incident.event_count))+" anomalies regroupées"));
+ }else{
+  const groups={opened:0,escalated:0,confirmed:0,reminder:0,resolved:0};
+  for(const e of events)groups[e.type]++;
+  const labels=[[groups.opened,"ouverture(s)"],[groups.escalated,"escalade(s)"],[groups.confirmed,"confirmation(s)"],[groups.reminder,"rappel(s)"],[groups.resolved,"résolution(s)"]].filter(x=>x[0]).map(x=>x[0]+" "+x[1]);
+  content.append(node("strong",events.length+" mises à jour d’incidents"),node("p",labels.join(" · ")));
+ }
+ const open=node("button","Voir les incidents","link-btn");open.type="button";open.addEventListener("click",()=>{openNotices(true);region.replaceChildren()});content.append(open);
+ const close=node("button",undefined,"toast-close");close.type="button";close.setAttribute("aria-label","Fermer");close.append(icon("close"));close.addEventListener("click",()=>region.replaceChildren());
+ wrap.append(icon(resolved?"check":"alert","notice-mark"),content,close);region.appendChild(wrap);
+ if(critical){
+  const bell=byId("bell");bell.classList.remove("ring");void bell.offsetWidth;bell.classList.add("ring");
+  clearTimeout(extra.ringTimer);extra.ringTimer=setTimeout(()=>bell.classList.remove("ring"),1400);
+  playCriticalSound();
+ }
+ clearTimeout(extra.toastTimer);extra.toastTimer=setTimeout(()=>region.replaceChildren(),8000);
+}
+function validPopup(e){return extra.popupMode!=="off"&&(isHigh(e.incident)||(extra.popupMode==="smart"&&isConfirmed(e.incident)))}
+function flushPopups(){
+ if(extra.popupMode==="off"||!byId("notice-panel").hidden){extra.pendingAlerts.clear();return}
+ if(!extra.pendingAlerts.size||document.hidden)return;
+ const now=Date.now(),all=[...extra.pendingAlerts.values()].filter(validPopup);
+ if(!all.length){extra.pendingAlerts.clear();return}
+ const hasUrgent=all.some(criticalTransition);
+ // Ordinary updates are grouped within one minute. The first new elevated
+ // transition can bypass a previous ordinary toast, but not another elevated one.
+ if(extra.lastToastAt!==null&&now-extra.lastToastAt<POPUP_COOLDOWN_MS&&!(hasUrgent&&!extra.lastToastUrgent))return;
+ extra.pendingAlerts.clear();extra.lastToastAt=now;extra.lastToastUrgent=hasUrgent;
+ toastFor(all);
+}
+function queuePopups(events){
+ if(extra.popupMode==="off"||!byId("notice-panel").hidden)return;
+ for(const e of events){
+  if(!validPopup(e))continue;
+  const key=incidentKey(e.incident),previous=extra.pendingAlerts.get(key);
+  // Replace a pending opening with its latest state, not a second popup.
+  if(e.type==="reminder"&&previous)continue;
+  extra.pendingAlerts.set(key,e);
+ }
+ flushPopups();
+}
+function setPopupMode(mode){
+ extra.popupMode=["smart","high","off"].includes(mode)?mode:"smart";
+ byId("popup-mode").value=extra.popupMode;
+ extra.pendingAlerts.clear();byId("toast-region").replaceChildren();clearTimeout(extra.toastTimer);
+ try{localStorage.setItem("airquality-incident-popup-mode",extra.popupMode)}catch(e){}
+ text("popup-policy",extra.popupMode==="off"?"Aucun popup ni son. Le suivi, le compteur et l’historique restent disponibles.":extra.popupMode==="high"?"Élevées uniquement : ouverture, escalade, rappel ou résolution. Regroupement des alertes répétées.":"Élevées immédiates et moyennes confirmées ; rappel et résolution. Regroupement des messages répétitifs.");
+}
+function ingestIncidents(rows,policy,stats){
+ extra.incidentStats=stats??{};
+ extra.motion.pulseSensors.clear();extra.motion.changedIncidents.clear();
+ if(!Array.isArray(rows)){
+  extra.incidentReady=false;extra.incidents=[];extra.incidentPrevious.clear();extra.reminders.clear();extra.initialized=false;extra.pendingAlerts.clear();renderNotices();return;
+ }
+ if(policy){
+  for(const k of ["quiet_seconds","reminder_seconds","medium_confirmation"]){const v=Number(policy[k]);if(Number.isFinite(v)&&v>0)extra.policy[k]=v}
+ }
+ extra.incidentReady=true;
+ const now=Date.now(),prev=extra.incidentPrevious,newMap=new Map(),events=[];
+ for(const i of rows){
+  const id=incidentKey(i),old=prev.get(id);newMap.set(id,i);
+  if(extra.initialized&&isSignificant(i)&&(!old||incidentState(old)[0]!==incidentState(i)[0]||old.severity!==i.severity))extra.motion.changedIncidents.add(id);
+  if(isOpen(i)){
+   if(!extra.reminders.has(id))extra.reminders.set(id,now);
+   if(extra.initialized){
+    let type=null;
+    if(!old||!isOpen(old)){if(isConfirmed(i))type="opened"}
+    else if(isHigh(i)&&!isHigh(old))type="escalated";
+    else if(!isConfirmed(old)&&isConfirmed(i))type="confirmed";
+    else if(isConfirmed(i)&&now-extra.reminders.get(id)>=extra.policy.reminder_seconds*1000)type="reminder";
+    if(type){events.push({type,incident:i});extra.reminders.set(id,now)}
+   }
+  }else if(extra.initialized&&old&&isOpen(old)&&isConfirmed(old)){
+   events.push({type:"resolved",incident:i});
+  }
+ }
+ for(const id of extra.reminders.keys())if(!newMap.has(id)||!isOpen(newMap.get(id)))extra.reminders.delete(id);
+ // Never imply that a disappeared or unavailable record has resolved.
+ for(const [id] of extra.pendingAlerts)if(!newMap.has(id))extra.pendingAlerts.delete(id);
+ extra.incidentPrevious=newMap;extra.incidents=rows;extra.initialized=true;
+ for(const e of events)if(criticalTransition(e))extra.motion.pulseSensors.add(String(e.incident.sensor_id));
+ renderNotices();extra.motion.changedIncidents.clear();queuePopups(events);flushPopups();
+}
+function openNotices(open){
+ byId("notice-panel").hidden=!open;byId("bell").setAttribute("aria-expanded",String(open));
+ if(open){extra.pendingAlerts.clear();byId("toast-region").replaceChildren()}
+}
+function validateDetails(d){return d&&Array.isArray(d.sensor_latest)&&Array.isArray(d.latest_measurements)&&Array.isArray(d.recent_alerts)&&Array.isArray(d.anomalies)}
+async function refreshDetails(params,requestId,signal){
+ extra.pending=true;
+ try{
+  const r=await fetch("/api/monitoring/details?"+params.toString(),{cache:"no-store",signal});
+  if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();
+  if(!validateDetails(d))throw new Error("Format de détails inattendu");
+  if(requestId!==model.request)return;
+  extra.data=d;extra.lastSuccess=Date.now();extra.failed=false;byId("details-hint").hidden=true;
+  updateUnits(d.units);renderRules(d.rules);renderLatestRows();renderAnomalies(model.data);ingestIncidents(d.incidents,d.incident_policy,d.incident_stats);renderNetwork();extra.motion.pulseSensors.clear();
+ }catch(err){
+  if(requestId!==model.request||err.name==="AbortError")return;
+  extra.data=null;extra.failed=true;extra.pendingAlerts.clear();byId("details-hint").hidden=false;
+  text("details-message","Les agrégats restent disponibles. Détails, état des stations et incidents indisponibles ("+err.message+").");
+  renderNetwork();renderLatestRows();renderNotices();renderAnomalies(model.data);
+ }finally{if(requestId===model.request)extra.pending=false}
+}
+function csvCell(value){
+ const s=value===null||value===undefined?"":String(value);
+ // Protect spreadsheets from executing text beginning with a formula marker.
+ const safe=typeof value==="string"&&/^[\s]*[=+\-@\t\r]/.test(s)?"'"+s:s;
+ return '"'+safe.replaceAll('"','""')+'"';
+}
+function exportCsv(name,headers,rows){
+ if(!rows.length)return;
+ const value="\ufeff"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([value],{type:"text/csv;charset=utf-8"}));
+ const a=node("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+byId("bell").addEventListener("click",()=>openNotices(byId("notice-panel").hidden));
+byId("view-incidents").addEventListener("click",()=>{openNotices(false);byId("incidents").scrollIntoView({behavior:"smooth",block:"start"})});
+byId("incident-settings").addEventListener("click",()=>openNotices(true));
+byId("incident-tab-active").addEventListener("click",()=>setIncidentTab("active"));
+byId("incident-tab-resolved").addEventListener("click",()=>setIncidentTab("resolved"));
+byId("incident-sound").checked=false;
+byId("incident-sound").addEventListener("change",()=>setIncidentSound(byId("incident-sound").checked));
+byId("popup-mode").addEventListener("change",()=>setPopupMode(byId("popup-mode").value));
+try{setPopupMode(localStorage.getItem("airquality-incident-popup-mode")||"smart")}catch(e){setPopupMode("smart")}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!extra.failed)flushPopups()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")openNotices(false)});
+byId("map-tiles-toggle").addEventListener("click",()=>{extra.map.tiles=!extra.map.tiles;byId("map-tiles-toggle").setAttribute("aria-pressed",String(extra.map.tiles));byId("map-tiles-toggle").replaceChildren(icon("map"),node("span",extra.map.tiles?"Masquer le fond":"Fond de carte"));drawSensorMap()});
+byId("map-zoom-in").addEventListener("click",()=>zoomMap(1));byId("map-zoom-out").addEventListener("click",()=>zoomMap(-1));
+byId("map-reset").addEventListener("click",()=>{extra.map.zoom=null;extra.map.center=null;drawSensorMap()});
+byId("severity-filter").addEventListener("change",()=>{if(model.data)renderAnomalies(model.data)});
+byId("export-measures").addEventListener("click",()=>exportCsv("airquality-mesures.csv",["event_ts","sensor_id",...metrics.map(m=>m.key),"is_valid"],(extra.data?.latest_measurements??[]).map(r=>[r.event_ts,r.sensor_id,...metrics.map(m=>r[m.key]),r.is_valid])));
+byId("export-anomalies").addEventListener("click",()=>exportCsv("airquality-anomalies.csv",["event_ts","sensor_id","category","anomaly_type","metric","value","threshold","severity"],visibleAnomalies(model.data).map(a=>[a.event_ts,a.sensor_id,a.category,a.anomaly_type,a.metric,a.value,a.threshold,a.severity])));
+
+createMeasureCards();
+if("ResizeObserver" in window){const observer=new ResizeObserver(()=>{drawMainChart();for(const m of metrics)drawSpark(m)});observer.observe(byId("chart-box"));const mapObserver=new ResizeObserver(drawSensorMap);mapObserver.observe(byId("sensor-map"))}
+setInterval(()=>{if(model.auto)refresh();},5000);
+setInterval(updateFreshness,1000);
+setInterval(()=>{if(!model.auto&&model.data&&extra.data)renderNetwork()},5000);
+refresh(true);
+/* ===== Interface : sidebar rétractable, navigation active et animations ===== */
+(()=>{
+  const shell=byId("shell"),toggle=byId("toggle"),mq=matchMedia("(max-width:900px)");
+  const sync=()=>toggle.setAttribute("aria-expanded",String(mq.matches?shell.classList.contains("open"):!shell.classList.contains("collapsed")));
+  try{if(!mq.matches&&localStorage.getItem("aq-mon-collapsed")==="1")shell.classList.add("collapsed")}catch(_){}
+  sync();
+  toggle.addEventListener("click",()=>{
+    if(mq.matches)shell.classList.toggle("open");
+    else{const c=shell.classList.toggle("collapsed");try{localStorage.setItem("aq-mon-collapsed",c?"1":"0")}catch(_){}}
+    sync();
+    setTimeout(()=>window.dispatchEvent(new Event("resize")),420);
+  });
+  const close=()=>{shell.classList.remove("open");sync()};
+  byId("scrim").addEventListener("click",close);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shell.classList.contains("open"))close()});
+  mq.addEventListener("change",close);
+  const links=[...document.querySelectorAll(".nav a")];
+  let lock=0;
+  for(const a of links)a.addEventListener("click",()=>{lock=Date.now()+900;close()});
+  /* section visible = lien actif */
+  if("IntersectionObserver" in window){
+    const byHash=new Map(links.map(a=>[a.getAttribute("href").slice(1),a]));
+    const spy=new IntersectionObserver(entries=>{
+      if(Date.now()<lock)return;
+      for(const e of entries)if(e.isIntersecting)for(const l of links)l.classList.toggle("active",l===byHash.get(e.target.id));
+    },{rootMargin:"-30% 0px -60% 0px"});
+    byHash.forEach((_,id)=>{const s=byId(id);if(s)spy.observe(s)});
+  }
+  /* apparition progressive */
+  const reveal=document.querySelectorAll(".head,.control-panel,.section-heading,.panel,.rule-note");
+  const stagger=document.querySelectorAll(".kpis,.measurements,.health-strip");
+  reveal.forEach(el=>el.classList.add("reveal"));stagger.forEach(el=>el.classList.add("stagger"));
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}},{threshold:.08,rootMargin:"0px 0px -4% 0px"});
+    reveal.forEach(el=>io.observe(el));stagger.forEach(el=>io.observe(el));
+  }else{reveal.forEach(el=>el.classList.add("in"));stagger.forEach(el=>el.classList.add("in"))}
+  /* surbrillance discrète quand une valeur live change */
+  const last=new Map(),sel=".kpi strong,.measure-value,.health-card strong,.incident-stat strong";
+  const mo=new MutationObserver(ms=>{for(const m of ms){
+    const el=m.target.nodeType===3?m.target.parentElement:m.target,host=el&&el.closest?el.closest(sel):null;
+    if(!host)continue;
+    const t=host.textContent,p=last.get(host);last.set(host,t);
+    if(p!==undefined&&p!==t&&p!=="—"){host.classList.remove("tick");void host.offsetWidth;host.classList.add("tick")}
+  }});
+  document.querySelectorAll(".kpis,.measurements,.health-strip,.incident-overview").forEach(c=>mo.observe(c,{childList:true,characterData:true,subtree:true}));
+  /* barre de chargement pendant l’actualisation */
+  const lb=document.createElement("div");lb.className="loadbar";document.querySelector(".topbar").appendChild(lb);
+  const rb=byId("refresh");
+  new MutationObserver(()=>lb.classList.toggle("on",rb.classList.contains("spin")||rb.disabled)).observe(rb,{attributes:true});
+  /* bannière : reflète les valeurs réelles déjà calculées par la page */
+  const heroMap=[["hero-sensors","network-total"],["hero-age","latest-age"],["hero-anom","anomaly-count"]];
+  function syncHero(){
+    for(const [to,from] of heroMap){const s=byId(from),t=byId(to);if(s&&t&&t.textContent!==s.textContent){t.textContent=s.textContent;t.classList.remove("tick");void t.offsetWidth;t.classList.add("tick")}}
+    const api=byId("api-state"),dot=byId("api-dot"),pill=byId("hero-api");
+    if(api){byId("hero-api-text").textContent=api.textContent;const ok=dot.classList.contains("ok"),err=dot.classList.contains("err");pill.classList.toggle("ok",ok);pill.classList.toggle("err",err)}
+    byId("hero-sub").textContent="Suivi environnemental · "+byId("auto-state").textContent;
+  }
+  syncHero();setInterval(syncHero,700);
+})();
+</script>
+</body>
+</html>
