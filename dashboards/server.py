@@ -142,3 +142,13 @@ def monitoring(
 from .monitoring_extra import router as monitoring_router
 
 app.include_router(monitoring_router)
+
+from .ml_monitoring import router as ml_monitoring_router
+
+app.include_router(ml_monitoring_router)
+
+@app.get("/ml-monitoring")
+def ml_monitoring_page():
+    return FileResponse(
+        root / "dashboards/ml_monitoring.html"
+    )
