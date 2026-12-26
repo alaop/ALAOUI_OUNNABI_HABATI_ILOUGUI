@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirQuality | DataOps Monitoring</title>
+<style>
+:root{color-scheme:light;--navy:#0f172a;--ink:#1e293b;--text:#334155;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb;--blue:#2563eb;--blue-soft:#eff4ff;--teal:#0d9488;--teal-soft:#e6f6f4;--purple:#7355c7;--purple-soft:#f1edfc;--amber:#a16207;--amber-soft:#fff4df;--red:#b83e3e;--red-soft:#fff0ee;--shadow:0 2px 5px #182c4a08,0 8px 30px #20324d05;--ease:cubic-bezier(.2,.7,.2,1);--font:Inter,Manrope,"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{font-size:14px;scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}button,select,input{font:inherit}button,a,select,input{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #818cf8;outline-offset:3px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}small{font-size:11.5px}svg.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}.sprite{position:absolute;width:0;height:0;overflow:hidden}.num{font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:254px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .32s var(--ease)}.sidebar{height:100vh;position:sticky;top:0;background:radial-gradient(130% 65% at -20% -5%,#20345c,transparent 70%),radial-gradient(85% 38% at 0% 100%,#143b46,transparent 75%),var(--navy);color:#fff;padding:28px 16px 20px;display:flex;flex-direction:column;overflow:auto;scrollbar-width:none}.brand{display:flex;gap:12px;align-items:center;padding:3px 8px 35px;white-space:nowrap}.brand-mark{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#5088ff,#0d9488);box-shadow:0 7px 24px #146fe04d}.brand-mark .icon{width:28px;height:28px;stroke-width:2}.brand strong{display:block;font-size:19px;letter-spacing:-.6px;line-height:1.2}.brand span{color:#9db0ca;font-size:11.3px}.nav-label{color:#91a4c2;letter-spacing:1.4px;font-weight:650;font-size:10px;text-transform:uppercase;padding:0 12px 10px}.nav{display:grid;gap:5px}.nav button{border:none;background:transparent;color:#a9bad3;padding:12px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-weight:550;font-size:13px;border-radius:10px;white-space:nowrap;transition:background .18s,color .18s,transform .18s}.nav button:hover{background:#ffffff0a;color:#fff;transform:translateX(2px)}.nav button.active{background:linear-gradient(90deg,#2563eb45,#5267a718);color:#fff;box-shadow:inset 0 0 0 1px #839fff25;position:relative}.nav button.active::before{content:"";width:3px;height:22px;border-radius:0 4px 4px 0;background:#83aeff;position:absolute;left:-16px;top:50%;transform:translateY(-50%)}.nav button.active .icon{color:#a7c4ff}.sidefoot{margin-top:auto;padding:15px 12px;border:1px solid #ffffff15;background:#ffffff08;border-radius:12px;white-space:nowrap}.sidefoot .status{color:#e5edf9;font-weight:650;font-size:12px;display:flex;gap:8px;align-items:center}.sidefoot small{display:block;color:#9db0ca;margin-top:6px}.sidefoot .dot{background:#94a3b8}.sidefoot .dot.ok{background:#2dd4bf;box-shadow:0 0 0 4px #2dd4bf18}.sidefoot .dot.err{background:#f87171}.shell.collapsed{grid-template-columns:82px minmax(0,1fr)}.shell.collapsed .brand{padding:3px 3px 35px}.shell.collapsed .brand-copy,.shell.collapsed .nav-label,.shell.collapsed .nav span,.shell.collapsed .sidefoot small,.shell.collapsed .sidefoot .side-text{display:none}.shell.collapsed .nav button{justify-content:center;padding:13px}.shell.collapsed .sidefoot{padding:14px;display:grid;place-items:center}
+.workspace{min-width:0}.topbar{height:65px;position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fffffff2;border-bottom:1px solid var(--line);padding:0 clamp(17px,3.3vw,44px);backdrop-filter:blur(12px)}.top-left,.top-actions{display:flex;align-items:center;gap:13px;min-width:0}.crumb{display:flex;align-items:center;gap:8px;font-size:12px;color:#8595ad;white-space:nowrap}.crumb .icon{width:13px;height:13px}.crumb strong{color:var(--ink);font-weight:650}.toggle,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);padding:9px 13px;border-radius:9px;background:#fff;color:var(--text);font-size:12px;font-weight:650;transition:background .2s,color .2s,transform .2s;white-space:nowrap;box-shadow:var(--shadow)}.toggle{width:39px;height:39px;padding:0}.btn .icon{width:16px;height:16px}.btn:hover,.toggle:hover{background:var(--blue-soft);border-color:#c3d4ff;color:var(--blue);text-decoration:none}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#1d4ed8}.btn.ghost{box-shadow:none}.top-time{font-size:11.5px;color:var(--muted);white-space:nowrap}.spin .icon{animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.main{max-width:1550px;margin:auto;padding:30px clamp(17px,3.3vw,44px) 44px}.view{animation:enter .32s var(--ease) both}@keyframes enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px}.heading h1{font-size:clamp(24px,2.8vw,34px);letter-spacing:-1.2px;line-height:1.18;font-weight:750}.heading p{color:var(--muted);margin-top:6px;font-size:13px}.badge{display:inline-flex;align-items:center;gap:6px;border-radius:100px;padding:5px 10px;white-space:nowrap;color:#61738e;background:#eef2f8;font-size:11px;font-weight:650;line-height:1.35}.badge.good{background:var(--teal-soft);color:#077c70}.badge.watch{background:var(--amber-soft);color:#96610c}.badge.high{background:var(--red-soft);color:var(--red)}.badge.blue{background:var(--blue-soft);color:#2056b9}.badge.purple{background:var(--purple-soft);color:var(--purple)}
+.hero{border-radius:17px;overflow:hidden;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:24px;align-items:center;position:relative;isolation:isolate;background:linear-gradient(118deg,#172d4e 3%,#1e3d67 58%,#235672 100%);padding:25px 28px;margin-bottom:19px;box-shadow:0 9px 26px #1a37541a}.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#7bb8ff35 1px,transparent 1.2px);background-size:16px 16px;mask-image:linear-gradient(90deg,transparent 30%,#0009)}.hero-title{display:flex;align-items:center;gap:11px;margin-bottom:12px}.hero-icon{width:45px;height:45px;border-radius:12px;display:grid;place-items:center;background:#ffffff16;color:#b5d2ff;border:1px solid #ffffff1a}.hero-icon .icon{width:24px;height:24px}.hero-title strong{font-size:13px;color:#cbdcf4}.hero h2{font-size:clamp(22px,3vw,31px);letter-spacing:-.65px;line-height:1.25;overflow-wrap:anywhere}.hero p{font-size:12px;color:#c4d4e8;margin-top:6px;overflow-wrap:anywhere}.hero-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hero-cell{background:#ffffff0c;border:1px solid #ffffff22;border-radius:11px;padding:13px 13px;min-width:0}.hero-cell span{display:block;font-size:10.5px;color:#bbcce4}.hero-cell strong{font-size:19px;letter-spacing:-.4px;margin-top:3px;display:block;overflow-wrap:anywhere}.hero-cell strong.sm{font-size:14px;letter-spacing:0;margin-top:7px}.hero-link{margin-top:14px;display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#dbeafe;font-weight:650}.hero-link .icon{width:13px;height:13px}
+.notice{display:flex;align-items:flex-start;gap:10px;padding:12px 15px;border-radius:11px;border:1px solid #dbe5f1;background:#f0f5fc;color:#415b7a;margin-bottom:18px;font-size:12px}.notice .icon{margin-top:1px;width:17px;height:17px}.notice strong{display:block;font-size:12px;margin-bottom:2px}.notice.watch{border-color:#f4ddab;background:#fff9ed;color:#8c5b13}.notice.high{border-color:#f4d3d1;background:var(--red-soft);color:#9e3834}.notice.good{border-color:#c9e8df;background:#f1fbf8;color:#177870}.subhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:23px 0 12px}.subhead h2{font-size:19px;letter-spacing:-.5px}.subhead p{margin-top:3px;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--shadow);min-width:0;overflow:hidden}.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:9px}.kpi-title{font-weight:650;font-size:11.8px;color:#60718a}.kpi-icon{width:34px;height:34px;border-radius:9px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;flex:none}.kpi-icon.teal{color:var(--teal);background:var(--teal-soft)}.kpi-icon.purple{color:var(--purple);background:var(--purple-soft)}.kpi-icon.amber{color:var(--amber);background:var(--amber-soft)}.kpi-icon.red{color:var(--red);background:var(--red-soft)}.kpi-value{font-weight:760;font-size:clamp(25px,2.8vw,34px);letter-spacing:-1.2px;line-height:1.25;display:block;margin:9px 0 3px;font-variant-numeric:tabular-nums}.kpi-caption{color:var(--muted);font-size:10.8px;min-height:16px}.track{height:5px;border-radius:99px;background:#edf1f7;overflow:hidden;margin-top:12px}.track span{display:block;height:100%;border-radius:inherit;transition:width .5s var(--ease);background:var(--blue)}.track.teal span{background:var(--teal)}.track.purple span{background:var(--purple)}.track.amber span{background:#d6973d}.track.red span{background:#ce6963}
+.grid-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:stretch}.grid-two.equal{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);min-width:0;overflow:hidden}.panel.full{margin-top:16px}.panel-head{padding:18px 19px 15px;border-bottom:1px solid #edf0f5;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.panel-head h2{font-size:15px;font-weight:700;letter-spacing:-.23px;line-height:1.4}.panel-head p{font-size:11.5px;color:var(--muted);margin-top:4px}.panel-body{padding:18px 19px}.panel-foot{border-top:1px solid #edf0f5;background:#fbfcfe;padding:11px 18px;color:var(--muted);font-size:11px}.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:3px;display:block}.legend .val{background:#a4baf1}.legend .test{background:#2563eb}.legend .ref{background:#997ce0}.legend .cur{background:#0d9488}.legend .precision{background:#2563eb}.legend .recall{background:#0d9488}.legend .f1{background:#7959d0}.comp-bars{display:grid;gap:13px}.comp-item{display:grid;grid-template-columns:100px minmax(0,1fr) 48px;column-gap:9px;align-items:center;row-gap:4px}.comp-item .metric-name{font-size:11px;font-weight:650;color:var(--text);grid-row:span 2}.comp-item .barline{height:9px;border-radius:4px;background:#f0f3f9;overflow:hidden}.comp-item .barline span{height:100%;display:block;background:#a4baf1;border-radius:4px;transition:width .4s}.comp-item .barline.test span{background:var(--blue)}.comp-item .value{font-size:10.5px;color:#5b6c85;font-variant-numeric:tabular-nums;text-align:right}.comp-item .value.test{color:var(--ink);font-weight:650}
+.summary-list{display:grid;gap:0}.summary-row{display:grid;grid-template-columns:35px minmax(0,1fr) auto;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #edf0f5}.summary-row:first-child{padding-top:0}.summary-row:last-child{border-bottom:0;padding-bottom:0}.mini-icon{width:35px;height:35px;border-radius:9px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);flex:none}.mini-icon.amber{color:var(--amber);background:var(--amber-soft)}.mini-icon.red{color:var(--red);background:var(--red-soft)}.mini-icon.teal{color:var(--teal);background:var(--teal-soft)}.mini-icon.purple{color:var(--purple);background:var(--purple-soft)}.mini-icon .icon{width:17px;height:17px}.summary-row strong{display:block;font-size:12px;color:var(--ink)}.summary-row p{color:var(--muted);font-size:11px;margin-top:3px}.summary-row .summary-num{font-weight:700;font-size:18px;letter-spacing:-.4px}.analysis-callout{background:#f4f7fc;border:1px solid #e5ebf6;border-radius:10px;padding:12px;margin-top:15px;font-size:11.5px;color:#556982}
+.matrix-caption{color:var(--muted);font-size:11px;text-align:center;margin:0 0 9px}.matrix{display:grid;grid-template-columns:minmax(58px,.8fr) repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}.matrix-label{color:var(--muted);font-size:11px;text-align:center;display:flex;align-items:center;justify-content:center;font-weight:600}.matrix-label.side{justify-content:flex-start;text-align:left}.matrix-cell{min-height:95px;border-radius:12px;padding:13px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;border:1px solid #d3e8df;background:#eaf7f2;color:#0b7769}.matrix-cell b{font-size:26px;letter-spacing:-.6px;line-height:1.1;font-variant-numeric:tabular-nums}.matrix-cell small{font-size:10px;margin-top:5px;font-weight:600}.matrix-cell.bad{background:#fff0ee;border-color:#f5cfc9;color:#ad433b}.matrix-cell.warn{background:#fff5df;border-color:#f2e2b7;color:#976412}
+.table-wrap{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:11.5px}th{color:#63758d;background:#f8fafc;font-size:10.5px;font-weight:650;letter-spacing:.1px;padding:11px 14px;border-bottom:1px solid var(--line)}td{padding:12px 14px;border-bottom:1px solid #edf1f6;color:var(--text);font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f7faff}tbody tr.selected{background:#eff4ff}td strong{color:var(--ink)}.table-btn{background:#fff;border:1px solid #dce5f0;padding:4px 8px;color:var(--blue);font-size:10.5px;font-weight:650;border-radius:6px}.table-btn:hover{background:var(--blue-soft)}.table-bar{display:inline-block;width:66px;height:5px;background:#edf0f6;border-radius:99px;vertical-align:middle;margin-left:5px;overflow:hidden}.table-bar span{height:100%;display:block;background:#7b9de8;border-radius:99px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.control{display:flex;align-items:center;gap:8px;min-width:0}.control label{font-size:11.5px;color:var(--muted);font-weight:650}.control select,select.filter{border:1px solid #dce5ef;border-radius:8px;padding:9px 27px 9px 11px;background:#fff;color:var(--text);font-size:12px;font-weight:600;min-height:37px;max-width:100%}.toolbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 15px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:var(--shadow)}.auto{background:var(--teal-soft);border:1px solid #c5e6de;color:#09796e}.auto.paused{background:#f2f5f9;border-color:#dfe6f0;color:var(--muted)}.data-stamp{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.curve-wrap{position:relative;min-height:235px;height:260px}.curve-wrap canvas{display:block;width:100%;height:100%}.curve-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 11px}.curve-value{background:#f6f8fc;border:1px solid #e7edf6;border-radius:9px;padding:10px;min-width:0}.curve-value small{display:block;color:var(--muted);font-size:10.5px}.curve-value strong{display:block;font-size:17px;letter-spacing:-.4px;margin-top:2px;font-variant-numeric:tabular-nums}.range{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px}.range input{min-width:0;flex:1;accent-color:var(--blue)}.empty{padding:24px 15px;text-align:center;color:var(--muted);font-size:12px;min-height:100px;display:grid;place-content:center;gap:6px}.empty .icon{margin:auto;color:#96a7c1;width:25px;height:25px}.empty strong{color:var(--text);font-size:13px}
+.drift-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.drift-card{display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s,transform .2s;min-width:0}.drift-card:hover{border-color:#b6c9f7;transform:translateY(-1px)}.drift-card.selected{border-color:#7299f5;box-shadow:0 0 0 1px #7299f5}.drift-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.drift-card-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}.drift-card-name .icon{width:16px;height:16px;color:#7893c7}.drift-card-value{display:flex;align-items:baseline;gap:5px}.drift-card-value strong{font-size:28px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.drift-card-value span{font-size:11px;color:var(--muted)}.drift-card-meta{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--muted)}.scale{height:7px;border-radius:99px;background:linear-gradient(90deg,#ccefe5 0%,#ccefe5 10%,#f8e6b7 10%,#f8e6b7 20%,#f4d0cd 20%,#f4d0cd 100%);position:relative;margin:4px 2px}.scale .pointer{width:4px;height:14px;background:#344866;border-radius:4px;position:absolute;top:-3.5px;transform:translateX(-50%);box-shadow:0 1px 3px #36486930}
+.histogram{display:grid;grid-template-rows:minmax(160px,1fr) auto;min-height:225px;margin-top:12px;gap:8px}.hist-plot{display:grid;gap:5px;align-items:end;border-bottom:1px solid #cdd8e7;position:relative;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#eaf0f6 calc(25% - 1px),#eaf0f6 25%);grid-template-columns:repeat(var(--bins,10),minmax(0,1fr));min-height:165px}.hist-pair{display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%;min-width:0;padding:0 2px}.hist-bar{width:43%;border-radius:4px 4px 0 0;background:#997ce0;min-width:2px;max-width:26px;transition:height .4s var(--ease)}.hist-bar.current{background:#0d9488}.hist-labels{display:grid;grid-template-columns:repeat(var(--bins,10),minmax(0,1fr));gap:5px}.hist-labels span{text-align:center;color:var(--muted);font-size:9px;line-height:1.2;overflow-wrap:anywhere}.hist-note{font-size:10.5px;margin-top:7px;color:var(--muted)}.stat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.stat-pair div{border:1px solid #e7edf5;background:#f7f9fc;border-radius:9px;padding:10px}.stat-pair small{display:block;color:var(--muted);font-size:10.5px}.stat-pair strong{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.35px}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 22px}.field{border-bottom:1px solid #edf0f6;padding:0 0 11px;min-width:0}.field label{color:var(--muted);font-size:11px;display:block;margin-bottom:4px}.field strong{font-weight:650;overflow-wrap:anywhere;display:block}.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px!important;word-break:break-all}.steps{display:grid;gap:12px}.step{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #e5ebf4;border-radius:10px;background:#f8fafc}.step strong{font-size:13px;display:block}.step small{color:var(--muted)}
+@media(max-width:1120px){.shell{grid-template-columns:222px minmax(0,1fr)}.sidebar{padding-inline:13px}.nav button.active:before{left:-13px}.kpis{gap:10px}.kpi{padding:13px}.grid-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero{padding:23px}.comp-item{grid-template-columns:83px minmax(0,1fr) 43px;gap:4px 7px}.table-bar{display:none}}
+@media(max-width:870px){.shell,.shell.collapsed{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding-inline:11px}.brand{padding:0 5px 32px}.brand-copy,.nav-label,.nav span,.sidefoot .side-text,.sidefoot small{display:none}.nav button{justify-content:center;padding:13px}.nav button.active:before{left:-11px}.sidefoot{display:grid;place-items:center;padding:14px}.grid-two,.grid-two.equal{grid-template-columns:1fr}.top-time{display:none}.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.drift-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.shell.mobile-open .sidebar{position:fixed;z-index:50;top:0;bottom:0;left:0;width:246px;box-shadow:20px 0 60px #0f172a50}.shell.mobile-open .brand{padding:3px 8px 32px}.shell.mobile-open .brand-copy,.shell.mobile-open .nav-label,.shell.mobile-open .nav span,.shell.mobile-open .sidefoot .side-text,.shell.mobile-open .sidefoot small{display:block}.shell.mobile-open .nav button{justify-content:flex-start}.shell.mobile-open .sidefoot{display:block}.shell.mobile-open .sidebar .nav-label{margin-top:0}}
+@media(max-width:580px){.shell,.shell.collapsed{display:block}.sidebar{position:fixed;z-index:50;top:0;bottom:0;left:0;width:246px;transform:translateX(-105%);transition:transform .25s;box-shadow:none}.shell.mobile-open .sidebar{transform:none}.topbar{height:59px;padding-inline:13px}.top-left{gap:8px}.crumb{font-size:11px;gap:4px}.crumb span{display:none}.crumb .icon{display:none}.btn{padding:8px 10px}.main{padding:22px 13px 30px}.heading{margin-bottom:16px;flex-wrap:wrap}.heading h1{font-size:26px}.hero{grid-template-columns:1fr;gap:14px;padding:20px}.hero-meta{gap:8px}.hero-cell{padding:10px}.kpi{padding:12px}.kpi-value{font-size:28px}.kpis.three{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-icon{width:29px;height:29px}.kpi-icon .icon{width:16px;height:16px}.drift-cards{gap:8px}.drift-card{padding:12px}.drift-card-head{flex-wrap:wrap}.drift-card-value strong{font-size:24px}.drift-card-meta{flex-wrap:wrap}.panel-head{padding:15px}.panel-body{padding:14px}.curve-values{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid{grid-template-columns:1fr}.matrix-cell{padding:9px;min-height:78px}.matrix-cell b{font-size:23px}.matrix-cell small{font-size:9px}.matrix-label{font-size:10px}.hist-labels span{font-size:8px}.control select{max-width:180px}.controls{gap:8px}.notice{padding:10px 12px}.summary-row .summary-num{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* =====================================================================
+   Thème unifié avec le Data Catalog
+   ===================================================================== */
+:root{--bg:#F8FAFC;--primary:#2563EB;--shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.04);--shadow-lg:0 12px 28px -12px rgba(15,23,42,.2)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slidein{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes fadedown{from{opacity:0;transform:translateY(-10px)}}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes tick{0%{color:var(--primary)}100%{color:inherit}}
+@keyframes bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes sweep{0%{left:-140px}35%,100%{left:110%}}
+@keyframes dash{to{stroke-dashoffset:-140}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-24px,14px) scale(1.12)}}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(45,212,191,.16)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid var(--primary)!important;outline-offset:2px}
+.workspace{background:radial-gradient(820px 340px at 88% -60px,rgba(37,99,235,.08),transparent 70%),radial-gradient(640px 300px at 6% -40px,rgba(13,148,136,.07),transparent 70%)}
+.scrim{display:none}
+/* Sidebar */
+.sidebar{background:radial-gradient(120% 60% at 0% 0%,#16254a 0%,transparent 60%),var(--navy);overflow-x:hidden}
+.sidebar::after{content:"";position:absolute;pointer-events:none;left:-60px;bottom:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(13,148,136,.26),transparent 68%)}
+.sidebar{position:sticky}
+.brand{animation:slidein .55s var(--ease) backwards}
+.brand-logo{width:43px;height:43px;flex:none;display:block;filter:drop-shadow(0 6px 14px rgba(37,99,235,.45))}
+.nav button{position:relative;border-radius:10px;animation:slidein .55s var(--ease) backwards}
+.nav button:nth-child(1){animation-delay:.08s}.nav button:nth-child(2){animation-delay:.14s}.nav button:nth-child(3){animation-delay:.2s}.nav button:nth-child(4){animation-delay:.26s}.nav button:nth-child(5){animation-delay:.32s}
+.nav button:hover{transform:translateX(3px)}
+.nav button.active{transform:none;box-shadow:inset 0 0 0 1px rgba(120,160,255,.18)}
+.nav button.active::before{box-shadow:0 0 12px #60a5fa}
+.nav button.active::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#60a5fa;box-shadow:0 0 10px #60a5fa}
+.nav button .icon{transition:transform .25s var(--ease)}.nav button:hover .icon{transform:scale(1.12)}
+.sidefoot{animation:slidein .6s var(--ease) backwards .35s}
+.sidefoot .dot{position:relative}
+.sidefoot .dot.ok::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid #2dd4bf;animation:ping 2.4s ease-out infinite}
+.sidefoot .dot.ok{box-shadow:none}
+/* Barre supérieure */
+.topbar{background:rgba(255,255,255,.85);animation:fadedown .5s var(--ease) backwards}
+.toggle .icon{transition:transform .38s var(--ease)}.shell.collapsed .toggle .icon{transform:scaleX(-1)}
+.toggle:active,.btn:active{transform:scale(.95)}
+.btn{border-radius:9px}.btn:hover:not(:disabled){transform:translateY(-1px)}
+#refresh{background:linear-gradient(135deg,#3b7bf3,#2563EB);color:#fff;border-color:#2563EB;box-shadow:0 6px 16px -6px rgba(37,99,235,.7)}
+#refresh:hover:not(:disabled){background:linear-gradient(135deg,#2f6df0,#1d4ed8);color:#fff;border-color:#1d4ed8}
+.loadbar{position:absolute;left:0;bottom:-1px;height:2px;width:100%;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+.loadbar.on{opacity:1}.loadbar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,var(--primary),var(--teal),transparent);animation:bar 1.1s ease-in-out infinite}
+/* Titres */
+.heading h1{background:linear-gradient(100deg,#0F172A 30%,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subhead h2{position:relative;padding-left:14px}
+.subhead h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--primary),var(--teal))}
+/* Bannière */
+.hero{border-radius:18px;padding:26px 30px;background:linear-gradient(115deg,#0F172A 0%,#16305f 58%,#0d5d62 100%);box-shadow:0 18px 40px -18px rgba(15,23,42,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+.hero:before{background:repeating-linear-gradient(90deg,rgba(185,218,255,.06) 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,rgba(185,218,255,.06) 0 1px,transparent 1px 28px);background-size:auto;-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000);mask-image:linear-gradient(90deg,transparent 15%,#000)}
+.hero::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:130px;left:-160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite 1.4s}
+.hero-wave{position:absolute;z-index:-1;right:0;bottom:0;width:58%;height:100%;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.hero-wave path{fill:none;stroke-linecap:round}
+.hero-wave .w1{stroke:rgba(96,165,250,.55);stroke-width:2;stroke-dasharray:8 10;animation:dash 7s linear infinite}
+.hero-wave .w2{stroke:rgba(45,212,191,.4);stroke-width:1.6;stroke-dasharray:4 12;animation:dash 11s linear infinite reverse}
+.hero-orb{position:absolute;z-index:-1;right:12%;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.28),transparent 68%);animation:drift 9s ease-in-out infinite}
+.hero-icon{width:50px;height:50px;border-radius:14px;backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.hero-cell{background:rgba(255,255,255,.07);backdrop-filter:blur(8px);border-color:rgba(255,255,255,.13);border-radius:12px;transition:transform .25s var(--ease),background .25s}
+.hero-cell:hover{transform:translateY(-2px);background:rgba(255,255,255,.12)}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero-pills+*{margin:0}.hero-link{margin-top:14px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px;font-weight:550;color:#cfe9ef;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.14)}
+.hero-pill .icon{width:14px;height:14px}
+.hero-pill.live i{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
+.hero-pill.live.ok i{background:#2dd4bf;animation:glow 2.2s ease-in-out infinite}
+.hero-pill.live.err i{background:#f87171}
+/* Cartes */
+.kpi{--ka:var(--blue);position:relative;border-radius:14px;padding:18px 18px 15px;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.kpi:has(.kpi-icon.teal){--ka:var(--teal)}.kpi:has(.kpi-icon.purple){--ka:var(--purple)}.kpi:has(.kpi-icon.amber){--ka:#E0922B}.kpi:has(.kpi-icon.red){--ka:#cf625a}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--ka),transparent 75%)}
+.kpi::after{content:"";position:absolute;right:-30px;bottom:-34px;width:104px;height:104px;border-radius:50%;background:var(--ka);opacity:.06;transition:transform .5s var(--ease);pointer-events:none}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#d3dcea}.kpi:hover::after{transform:scale(1.5)}
+.kpi-icon{width:40px;height:40px;border-radius:12px;transition:transform .3s var(--ease)}.kpi:hover .kpi-icon{transform:scale(1.08) rotate(-4deg)}
+.panel{border-radius:16px;transition:box-shadow .25s,border-color .25s}.panel:hover{box-shadow:var(--shadow-lg);border-color:#d3dcea}
+.panel-head{position:relative;background:linear-gradient(180deg,#fcfdff,#fff)}
+.panel-head::after{content:"";position:absolute;left:19px;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--primary),var(--teal));transition:width .5s var(--ease)}.panel:hover>.panel-head::after{width:64px}
+.toolbar{border-radius:16px;background:rgba(255,255,255,.9);backdrop-filter:blur(6px)}
+.control select,select.filter{border-radius:99px;padding-left:14px;background-color:#f8fafc;transition:border-color .15s,box-shadow .15s}
+.control select:hover,select.filter:hover{background-color:#fff;border-color:#cbd5e1}
+.control select:focus,select.filter:focus{outline:0!important;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.btn.auto{border-radius:99px}
+.drift-card{border-radius:14px;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.drift-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.drift-card.selected{background:linear-gradient(180deg,#f3f7ff,#fff 70%)}
+.drift-card.selected::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--teal))}
+.scale .pointer{transition:left .7s var(--ease)}
+.matrix-cell{transition:transform .25s var(--ease),box-shadow .25s}.matrix-cell:hover{transform:translateY(-3px) scale(1.02);box-shadow:var(--shadow-lg)}
+.summary-row{transition:transform .2s var(--ease)}.summary-row:hover{transform:translateX(3px)}
+.step,.field{transition:border-color .2s,background .2s}.step:hover{border-color:#b6c9f7;background:#f3f7ff}
+th{background:#f8fafc;text-transform:none}
+tbody tr td:first-child{box-shadow:inset 0 0 0 var(--primary);transition:box-shadow .2s}tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+.badge .dot{width:6px;height:6px}
+.empty .icon{animation:blink 2.4s ease-in-out infinite}
+.notice{border-radius:12px;animation:rise .4s var(--ease) backwards}
+.tick{animation:tick 1.2s ease-out}
+.footer,.panel-foot a{transition:color .15s}.panel-foot a{font-weight:600}
+/* Animations d'entrée de page (relancées à chaque changement de vue) */
+.view.play .kpis>*,.view.play .drift-cards>*,.view.play .summary-list>*,.view.play .steps>*,.view.play .comp-item,.view.play .field-grid>*,.view.play .curve-values>*{animation:rise .55s var(--ease) backwards}
+.view.play :is(.kpis,.drift-cards,.summary-list,.steps,.field-grid,.curve-values,.comp-bars)>:nth-child(2){animation-delay:.07s}
+.view.play :is(.kpis,.drift-cards,.summary-list,.steps,.field-grid,.curve-values,.comp-bars)>:nth-child(3){animation-delay:.14s}
+.view.play :is(.kpis,.drift-cards,.summary-list,.steps,.field-grid,.curve-values,.comp-bars)>:nth-child(4){animation-delay:.21s}
+.view.play :is(.kpis,.drift-cards,.summary-list,.steps,.field-grid,.curve-values,.comp-bars)>:nth-child(5){animation-delay:.28s}
+.view.play :is(.kpis,.drift-cards,.summary-list,.steps,.field-grid,.curve-values,.comp-bars)>:nth-child(n+6){animation-delay:.35s}
+.view.play .panel{animation:rise .6s var(--ease) backwards .12s}
+.view.play .hero{animation:rise .6s var(--ease) backwards}
+.view.play .track span,.view.play .barline span,.view.play .table-bar span{transform-origin:left;animation:growx 1s var(--ease) backwards .25s}
+.view.play .hist-bar{transform-origin:bottom;animation:growy .9s var(--ease) backwards .2s}
+.view.play .matrix-cell{animation:pop .5s var(--ease) backwards .2s}
+.view.play .matrix-cell:nth-of-type(2){animation-delay:.28s}.view.play .matrix-cell:nth-of-type(3){animation-delay:.36s}.view.play .matrix-cell:nth-of-type(4){animation-delay:.44s}
+.view.play tbody tr{animation:slidein .45s var(--ease) backwards}
+.view.play tbody tr:nth-child(2){animation-delay:.05s}.view.play tbody tr:nth-child(3){animation-delay:.1s}.view.play tbody tr:nth-child(4){animation-delay:.15s}.view.play tbody tr:nth-child(5){animation-delay:.2s}.view.play tbody tr:nth-child(n+6){animation-delay:.25s}
+.view.play .curve-wrap{animation:pop .7s var(--ease) backwards .2s}
+/* Sidebar rétractable (ordinateur) */
+@media(min-width:871px){
+  .shell.collapsed{grid-template-columns:78px minmax(0,1fr)}
+  .shell.collapsed .nav button.active::after{display:none}
+  .shell.collapsed .nav-label{display:block;height:1px;font-size:0;background:rgba(255,255,255,.08);padding:0;margin:0 6px 14px}
+  .shell.collapsed .nav button:hover{transform:none}
+  .shell.collapsed .nav button:hover::after{content:attr(data-tip);position:fixed;left:70px;top:auto;right:auto;width:auto;height:auto;margin:0;border-radius:8px;background:#0F172A;color:#fff;padding:6px 12px;font-size:12px;font-weight:550;white-space:nowrap;box-shadow:var(--shadow-lg);animation:rise .2s var(--ease) backwards;pointer-events:none;z-index:50}
+}
+@media(max-width:1190px){.nav button.active::after{display:none}.nav button{font-size:12.5px}}
+/* Mobile & tablette */
+@media(max-width:870px){
+  .scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:45;opacity:0;pointer-events:none;transition:opacity .25s}
+  .shell.mobile-open .scrim{opacity:1;pointer-events:auto}
+  .nav button.active::after{display:none}
+}
+@media(max-width:580px){
+  .sidebar{position:fixed;transition:transform .3s var(--ease)}
+  .shell.mobile-open .sidebar{box-shadow:var(--shadow-lg)}
+  .shell.mobile-open .nav button.active::after{display:block}
+  .heading{align-items:flex-start}
+  .hero{padding:20px;border-radius:16px}.hero-wave{width:100%;opacity:.5}
+  .btn#refresh{font-size:0;gap:0;padding:9px 11px}.btn#refresh .icon{width:17px;height:17px}
+  .kpi{padding:14px 12px}
+}
+@media(prefers-reduced-motion:reduce){.hero-wave path,.hero-orb,.hero::after{animation:none}}
+.nav button span{overflow:hidden;text-overflow:ellipsis}.source-toolbar{margin:0 0 20px;position:relative;z-index:2}.source-toolbar .controls{gap:15px}.source-toolbar select{max-width:220px}.source-toolbar .source-pill{font-size:11px;color:#536885;font-weight:600}.source-toolbar .data-stamp{max-width:100%;overflow-wrap:anywhere}.view .heading{margin-bottom:18px}.hero h2{font-size:clamp(24px,2.8vw,31px)}.hero-wave path,.hero-orb,.hero::after{animation:none}.hero-meta .hero-cell strong{font-size:17px}.hero-cell .date-value{font-size:12px!important;line-height:1.4}.hero-pill{font-size:11px}
+.kpi-value{font-size:clamp(24px,2.6vw,33px)}.kpi-value.small-value{font-size:clamp(20px,2.2vw,28px)}.kpi-caption{line-height:1.4}.kpi.error-value .kpi-value{color:#b83e3e}.kpis .kpi-top{align-items:flex-start}.dashboard-chart{position:relative;width:100%;height:245px;min-height:180px}.dashboard-chart canvas{display:block;width:100%;height:100%;cursor:crosshair}.chart-tooltip{position:absolute;top:11px;right:13px;max-width:210px;pointer-events:none;background:#14233b;color:white;font-size:10.8px;line-height:1.45;padding:8px 10px;border-radius:8px;box-shadow:0 5px 18px #0f172a30;z-index:1;white-space:pre-line}.chart-foot{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:9px}.chart-key{display:inline-flex;align-items:center;gap:6px}.chart-key i{width:9px;height:9px;display:inline-block;border-radius:3px;background:#2563eb}.chart-key i.teal{background:#0d9488}.chart-key i.amber{background:#d39748}.chart-key i.red{background:#c9645b}.chart-key i.purple{background:#7959d0}
+.status-card{border:1px solid #e2e8f0;border-radius:13px;background:#fff;margin-bottom:12px;padding:16px;box-shadow:var(--shadow)}.status-card-head{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:15px}.status-card-head .info{display:flex;gap:10px;align-items:center;min-width:0}.status-card-head h3{font-size:14px;overflow-wrap:anywhere}.status-card-head small{color:var(--muted)}.status-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.status-card-grid>div{border-radius:9px;background:#f7f9fc;border:1px solid #e7edf5;padding:11px 12px;min-width:0}.status-card-grid label{color:#677b95;font-size:11px;display:block}.status-card-grid strong{font-size:14px;display:block;margin-top:4px;overflow-wrap:anywhere}.status-card-grid small{display:block;color:var(--muted);margin-top:3px}
+.pipeline-card{background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:14px}.pipeline-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}.pipeline-identity{display:flex;gap:10px;min-width:0;align-items:center}.pipeline-identity h3{font-size:14px;line-height:1.25}.pipeline-identity p{color:var(--muted);font-size:11px;margin-top:3px}.pipeline-card .pipeline-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pipeline-stat{padding:10px 11px;border-radius:9px;background:#f6f9fd;border:1px solid #e8edf5}.pipeline-stat span{display:block;color:var(--muted);font-size:10.5px}.pipeline-stat strong{display:block;font-size:20px;letter-spacing:-.45px;margin-top:3px}.pipeline-card footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:var(--muted)}.pipeline-card footer button{padding:6px 10px;box-shadow:none}.source-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.summary-grid .panel-body{min-height:185px}
+.quality-bar{display:flex;width:100%;height:12px;overflow:hidden;border-radius:99px;background:#e7edf6;margin:14px 0 12px}.quality-bar span{background:#0d9488;height:100%;display:block}.quality-bar span.invalid{background:#db8e69}.quality-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.quality-legend>div{display:flex;align-items:center;gap:8px}.quality-legend i{width:9px;height:9px;background:#0d9488;border-radius:3px}.quality-legend i.invalid{background:#db8e69}.quality-legend small{display:block;color:var(--muted)}.quality-legend strong{font-size:14px;font-variant-numeric:tabular-nums}.panel-head .btn{margin-top:-3px}
+.journal-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid #edf0f5}.journal-toolbar .control{flex-wrap:wrap}.journal-toolbar input{border:1px solid var(--line);border-radius:9px;min-height:37px;padding:8px 11px;color:var(--ink);font:inherit;width:180px}.journal-toolbar input::placeholder{color:#94a3b8}.table-count{margin-left:auto;font-size:11px;color:var(--muted)}.table-wrap{max-height:540px;overflow:auto}.table-wrap th{position:sticky;top:0;z-index:1}.table-wrap .badge{padding:4px 8px}.table-wrap td{font-size:11.5px}.table-wrap .cell-sub{display:block;color:var(--muted);font-size:10px;margin-top:2px}.note-row{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11.5px}.note-row .icon{color:#8397b8;width:17px;height:17px;margin-top:1px}.log-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#view-streaming .panel.full,#view-batch .panel.full,#view-consumers .panel.full{margin-top:17px}
+@media(max-width:1120px){.status-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source-toolbar .controls{gap:9px}}
+@media(max-width:870px){.source-panel{grid-template-columns:1fr}.source-toolbar .data-stamp{display:none}.dashboard-chart{height:230px}.source-toolbar .controls{gap:9px}}
+@media(max-width:580px){.source-toolbar{padding:12px}.source-toolbar .control{flex-wrap:wrap;gap:4px;align-items:flex-start;flex-direction:column}.source-toolbar select{max-width:155px}.source-toolbar .controls{gap:8px}.status-card-grid{grid-template-columns:1fr}.status-card-head{flex-wrap:wrap}.pipeline-card{padding:13px}.pipeline-card footer{flex-wrap:wrap}.hero-meta .hero-cell strong{font-size:15px}.dashboard-chart{height:205px}.journal-toolbar input{width:140px}.table-count{margin-left:0}.shell.mobile-open .sidebar{position:fixed}.kpi-value{font-size:27px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 4 3 6-8"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 20h18M6 16V8m6 8V4m6 12v-5"/></symbol>
+<symbol id="i-drift" viewBox="0 0 24 24"><path d="M2 12h4l3-7 4 14 3-7h6"/></symbol>
+<symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6m-5 4a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L10 14M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 21 7v5c0 4-5 8-9 9-4-1-9-5-9-9V7zM9 12l2 2 4-4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.2 4.8-8 14A1.5 1.5 0 0 0 3.5 21h17a1.5 1.5 0 0 0 1.3-2.2l-8-14a2 2 0 0 0-3.6 0zM12 9v4m0 4h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12c3-8 6-8 9 0s6 8 9 0"/></symbol>
+</svg>
+<div class="shell" id="shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M9 15h15a4 4 0 1 0-4-4M9 21h21a4 4 0 1 1-4 4M9 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="12" r="2.2" fill="#fff" opacity=".9"/></svg><div class="brand-copy"><strong>AirQuality</strong><span>DataOps Monitoring</span></div></div>
+ <div class="nav-label">Explorer</div>
+ <nav class="nav" aria-label="Navigation DataOps">
+  <button data-view="overview" class="active" aria-current="page" title="Vue d'ensemble"><svg class="icon"><use href="#i-grid"/></svg><span>Vue d'ensemble</span></button>
+  <button data-view="streaming" title="Supervision Streaming"><svg class="icon"><use href="#i-drift"/></svg><span>Supervision Streaming</span></button>
+  <button data-view="batch" title="Traitements Batch"><svg class="icon"><use href="#i-layers"/></svg><span>Traitements Batch</span></button>
+  <button data-view="consumers" title="État des consumers"><svg class="icon"><use href="#i-wave"/></svg><span>État des consumers</span></button>
+  <button data-view="journal" title="Journal des traitements"><svg class="icon"><use href="#i-bars"/></svg><span>Journal des traitements</span></button>
+ </nav>
+ <div class="sidefoot"><div class="status"><span class="dot" id="side-dot"></span><span class="side-text" id="side-status">Connexion en cours</span></div><small id="side-detail">Lecture des métriques DataOps</small></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="workspace">
+<header class="topbar">
+ <div class="top-left"><button class="toggle" id="toggle" aria-label="Afficher ou réduire la navigation" aria-expanded="true"><svg class="icon"><use href="#i-panel"/></svg></button><div class="crumb"><span>AirQuality</span><svg class="icon"><use href="#i-right"/></svg><span>DataOps</span><svg class="icon"><use href="#i-right"/></svg><strong id="crumb">Vue d'ensemble</strong></div></div>
+ <div class="top-actions"><span class="top-time" id="checked">En attente de connexion</span><button class="btn" id="refresh" title="Actualiser les données"><svg class="icon"><use href="#i-refresh"/></svg> Actualiser</button></div>
+ <div class="loadbar" id="loadbar"></div>
+</header>
+<main class="main">
+ <div class="toolbar source-toolbar">
+  <div class="controls">
+   <div class="control"><label for="source">Source</label><select id="source"><option value="live">Opérationnelle</option><option value="historical">Historique restauré</option></select></div>
+   <div class="control"><label for="period">Période des écritures</label><select id="period"><option value="60">Dernière heure</option><option value="360">6 dernières heures</option><option value="1440" selected>24 dernières heures</option><option value="10080">7 derniers jours</option><option value="0">Tout l'historique</option></select></div>
+  </div>
+  <div class="controls"><span class="data-stamp" id="scope-label">—</span><button class="btn auto" id="auto" aria-pressed="true"><svg class="icon"><use href="#i-pause"/></svg><span>Auto · 15 s</span></button></div>
+ </div>
+ <div class="notice high" id="load-error" role="alert" hidden><svg class="icon"><use href="#i-alert"/></svg><div><strong>Lecture indisponible</strong><span id="error-text"></span></div></div>
+ <section class="view" id="view-overview">
+  <div class="heading"><div><h1>Supervision des pipelines DataOps</h1><p>Suivi des traitements, de la latence et de l'activité du pipeline de données.</p></div><span class="badge" id="source-badge"><span class="dot"></span> En attente</span></div>
+  <div class="hero">
+   <svg class="hero-wave" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 80C50 20 100 130 160 76S270 22 330 78 450 128 600 60"/><path class="w2" d="M0 96C60 48 110 138 180 94S290 50 360 96 470 132 600 84"/></svg>
+   <div><div class="hero-title"><div class="hero-icon"><svg class="icon"><use href="#i-layers"/></svg></div><strong>Pipeline de données</strong></div><h2 id="hero-name">Données opérationnelles</h2><p id="hero-desc">Métriques enregistrées par les traitements existants.</p><div class="hero-pills"><span class="hero-pill"><svg class="icon"><use href="#i-lock"/></svg>Lecture seule</span><span class="hero-pill live" id="hero-conn"><i></i><span id="hero-conn-text">Connexion…</span></span></div></div>
+   <div class="hero-meta">
+    <div class="hero-cell"><span>Écritures dans la période</span><strong id="hero-records">—</strong></div>
+    <div class="hero-cell"><span>Pipelines représentés</span><strong id="hero-pipelines">—</strong></div>
+    <div class="hero-cell"><span>Dernière métrique disponible</span><strong class="date-value" id="hero-latest">—</strong></div>
+    <div class="hero-cell"><span>Période sélectionnée</span><strong class="sm" id="hero-period">—</strong></div>
+   </div>
+  </div>
+  <div class="subhead"><div><h2 id="overview-kpi-title">Indicateurs opérationnels</h2><p id="overview-kpi-sub">Volumes et activités effectivement enregistrés.</p></div></div>
+  <div class="kpis" id="overview-kpis"></div>
+  <div class="subhead"><div><h2>Pipelines supervisés</h2><p>Fenêtres Streaming et tentatives Batch séparées.</p></div></div>
+  <div class="source-panel" id="pipeline-cards"></div>
+  <div class="grid-two" style="margin-top:16px">
+   <article class="panel"><header class="panel-head"><div><h2 id="overview-chart-title">Activité enregistrée</h2><p id="overview-chart-sub">Dernières écritures disponibles.</p></div><span class="badge blue" id="overview-chart-unit">—</span></header><div class="panel-body"><div class="dashboard-chart" id="chart-overview-wrap"><canvas id="chart-overview" role="img" aria-label="Activité enregistrée"></canvas><div class="chart-tooltip" hidden></div></div><div id="chart-overview-empty" class="empty" hidden></div><div class="chart-foot" id="overview-chart-foot"></div></div></article>
+   <article class="panel"><header class="panel-head"><div><h2>Points de surveillance</h2><p>État des dernières observations disponibles.</p></div><svg class="icon" style="color:#93a4bd"><use href="#i-shield"/></svg></header><div class="panel-body"><div class="summary-list" id="overview-points"></div><div class="analysis-callout" id="overview-insight">—</div></div></article>
+  </div>
+  <div class="notice" style="margin-top:16px"><svg class="icon"><use href="#i-info"/></svg><div><strong>Périmètre du suivi</strong><span id="note-airflow">Les métriques enregistrées ne représentent pas des DagRuns Airflow.</span></div></div>
+ </section>
+ <section class="view" id="view-streaming" hidden>
+  <div class="heading"><div><h1>Supervision Streaming</h1><p>Fenêtres de traitement du consumer, volumes, débit et latences.</p></div><span class="badge blue">Fenêtres enregistrées</span></div>
+  <div class="kpis" id="stream-kpis"></div>
+  <div class="grid-two equal">
+   <article class="panel"><header class="panel-head"><div><h2>Volume et débit par fenêtre</h2><p>Les fenêtres sans écriture ne sont pas remplacées par des zéros.</p></div><select id="stream-chart-mode" class="filter" aria-label="Indicateur du graphique"><option value="nb_messages">Messages</option><option value="window_messages_per_second">Messages/s</option><option value="nb_anomalies">Anomalies</option></select></header><div class="panel-body"><div class="dashboard-chart" id="chart-stream-wrap"><canvas id="chart-stream" role="img" aria-label="Volume ou débit des fenêtres streaming"></canvas><div class="chart-tooltip" hidden></div></div><div class="empty" id="chart-stream-empty" hidden></div><div class="chart-foot" id="stream-chart-foot"></div></div></article>
+   <article class="panel"><header class="panel-head"><div><h2>Latences par fenêtre</h2><p>Moyenne et P95 réellement enregistrés (ms).</p></div><div class="legend"><span><i class="test"></i>Moyenne</span><span><i class="cur"></i>P95</span></div></header><div class="panel-body"><div class="dashboard-chart" id="chart-latency-wrap"><canvas id="chart-latency" role="img" aria-label="Latences par fenêtre"></canvas><div class="chart-tooltip" hidden></div></div><div class="empty" id="chart-latency-empty" hidden></div><div class="chart-foot" id="latency-chart-foot"></div></div></article>
+  </div>
+  <div class="grid-two equal summary-grid" style="margin-top:16px">
+   <article class="panel"><header class="panel-head"><div><h2>Qualité des messages</h2><p>Part d'invalides sur les fenêtres disposant des deux compteurs.</p></div></header><div class="panel-body" id="stream-quality"></div><footer class="panel-foot">Les anomalies détectées ne représentent pas nécessairement des messages distincts.</footer></article>
+   <article class="panel"><header class="panel-head"><div><h2>Statistiques de latence</h2><p>Indicateurs sur les fenêtres renseignées.</p></div></header><div class="panel-body"><div class="summary-list" id="latency-summary"></div></div><footer class="panel-foot" id="note-latency">Moyenne des moyennes par fenêtre ; maximum des P95 par fenêtre.</footer></article>
+  </div>
+  <article class="panel full"><header class="panel-head"><div><h2>Dernières fenêtres</h2><p>Écritures disponibles, classées de la plus récente à la plus ancienne.</p></div><button class="btn" id="export-stream"><svg class="icon"><use href="#i-download"/></svg> CSV</button></header><div class="table-wrap" id="stream-table"></div><footer class="panel-foot" id="note-stream">Le journal Streaming ne constitue pas un taux de réussite exhaustif.</footer></article>
+ </section>
+ <section class="view" id="view-batch" hidden>
+  <div class="heading"><div><h1>Traitements Batch</h1><p>Historique des agrégations quotidiennes, statuts et temps d'exécution.</p></div><span class="badge purple">Tentatives enregistrées</span></div>
+  <div class="notice" id="batch-source-hint" hidden><svg class="icon"><use href="#i-info"/></svg><div>Aucun batch sur cette sélection. Consultez la source historique restaurée ou une période différente.</div></div>
+  <div class="kpis" id="batch-kpis"></div>
+  <div class="grid-two equal">
+   <article class="panel"><header class="panel-head"><div><h2>Durée des tentatives</h2><p>Durée réelle enregistrée (ms), et non durée de la journée traitée.</p></div><div class="legend"><span><i class="cur"></i>Succès</span><span><i style="background:#c9645b"></i>Échec</span></div></header><div class="panel-body"><div class="dashboard-chart" id="chart-batch-wrap"><canvas id="chart-batch" role="img" aria-label="Durée des tentatives batch"></canvas><div class="chart-tooltip" hidden></div></div><div class="empty" id="chart-batch-empty" hidden></div><div class="chart-foot" id="batch-chart-foot"></div></div></article>
+   <article class="panel"><header class="panel-head"><div><h2>Dernier batch réussi</h2><p>Mesures et qualité de cette seule exécution.</p></div><span id="batch-success-badge" class="badge">—</span></header><div class="panel-body" id="batch-last"></div><footer class="panel-foot" id="batch-window-note">Des relances peuvent traiter la même journée.</footer></article>
+  </div>
+  <article class="panel full"><header class="panel-head"><div><h2>Historique des tentatives</h2><p>Journée traitée, date d'exécution et statut consigné.</p></div><button class="btn" id="export-batch"><svg class="icon"><use href="#i-download"/></svg> CSV</button></header><div class="table-wrap" id="batch-table"></div><footer class="panel-foot" id="note-batch">Le taux de réussite se limite aux statuts connus enregistrés.</footer></article>
+ </section>
+ <section class="view" id="view-consumers" hidden>
+  <div class="heading"><div><h1>État des consumers</h1><p>Heartbeat, dernière mesure traitée et progression cumulative.</p></div><span class="badge" id="consumer-source">—</span></div>
+  <div class="kpis three" id="consumer-kpis"></div>
+  <div class="notice" id="consumer-history" hidden><svg class="icon"><use href="#i-info"/></svg><div>Les heartbeats historiques sont affichés à titre de traçabilité, sans état d'activité actuel.</div></div>
+  <div id="consumer-list"></div>
+  <article class="panel full"><header class="panel-head"><div><h2>Règles de fraîcheur des heartbeats</h2><p>Indicateurs d'activité observée, pas des tests réseau.</p></div></header><div class="panel-body"><div class="field-grid" id="heartbeat-policy"></div><div class="analysis-callout" id="note-progress">Les heartbeats et les événements traités sont indépendants.</div></div></article>
+ </section>
+ <section class="view" id="view-journal" hidden>
+  <div class="heading"><div><h1>Journal des traitements</h1><p>Écritures récentes de métriques, filtrables par pipeline et statut.</p></div><button class="btn" id="export-journal"><svg class="icon"><use href="#i-download"/></svg> Exporter CSV</button></div>
+  <article class="panel"><header class="panel-head"><div><h2>Métriques enregistrées</h2><p id="journal-detail">Dernières lignes disponibles dans la période.</p></div><span class="badge blue" id="log-limit">—</span></header><div class="journal-toolbar"><div class="control"><label for="journal-pipeline">Pipeline</label><select id="journal-pipeline"><option value="">Tous</option><option value="streaming_consumer">Streaming Consumer</option><option value="daily_batch">Daily Batch</option></select></div><div class="control"><label for="journal-status">Statut</label><select id="journal-status"><option value="">Tous</option><option value="success">Success</option><option value="failed">Failed</option><option value="other">Autre</option></select></div><div class="control"><label for="journal-search">Recherche</label><input type="search" id="journal-search" placeholder="ID, pipeline, date…"></div><span class="table-count" id="journal-count">—</span></div><div class="table-wrap" id="journal-table"></div><footer class="panel-foot">Le journal représente les écritures de métriques, non les exécutions Airflow. Les valeurs absentes sont affichées « — ».</footer></article>
+ </section>
+</main>
+</div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), NS="http://www.w3.org/2000/svg";
+const views={overview:"Vue d'ensemble",streaming:"Supervision Streaming",batch:"Traitements Batch",consumers:"État des consumers",journal:"Journal des traitements"};
+const periodLabels={"60":"1 heure","360":"6 heures","1440":"24 heures","10080":"7 jours","0":"Tout l'historique"};
+const state={data:null,view:"overview",source:"live",minutes:"1440",auto:true,loading:false,failed:false,seq:0,abort:null,key:"",charts:{},journal:[]};
+const num=v=>v===null||v===undefined||v===""?null:Number.isFinite(Number(v))?Number(v):null;
+const safe=v=>v===null||v===undefined||v===""?"—":String(v);
+const fmt=(v,d=1)=>num(v)===null?"—":num(v).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const whole=v=>num(v)===null?"—":num(v).toLocaleString("fr-FR",{maximumFractionDigits:0});
+const percent=(v,d=2)=>num(v)===null?"—":fmt(num(v)*100,d)+" %";
+const unit=(v,u,d=1)=>num(v)===null?"—":fmt(v,d)+" "+u;
+const timestamp=v=>v?new Date(v).getTime():NaN;
+const fullDate=v=>Number.isFinite(timestamp(v))?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"medium",timeZone:"UTC"}).format(new Date(v))+" UTC":"—";
+const day=v=>Number.isFinite(timestamp(v))?new Intl.DateTimeFormat("fr-FR",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(v)):"—";
+const clock=v=>Number.isFinite(timestamp(v))?new Intl.DateTimeFormat("fr-FR",{timeStyle:"medium",timeZone:"UTC"}).format(new Date(v))+" UTC":"—";
+function age(value){const v=num(value);if(v===null)return"—";if(v<0)return"Horloge incohérente";const s=Math.floor(v),parts=[];if(s>=86400)parts.push(Math.floor(s/86400)+" j");if(s>=3600)parts.push(Math.floor(s%86400/3600)+" h");if(s>=60)parts.push(Math.floor(s%3600/60)+" min");if(s<3600)parts.push(s%60+" s");return parts.join(" ")}
+function node(tag,txt,cls){const e=document.createElement(tag);if(txt!==null&&txt!==undefined)e.textContent=String(txt);if(cls)e.className=cls;return e}
+function icon(name){const s=document.createElementNS(NS,"svg");s.setAttribute("class","icon");s.setAttribute("aria-hidden","true");const u=document.createElementNS(NS,"use");u.setAttribute("href","#i-"+name);s.append(u);return s}
+function text(id,v){$(id).textContent=safe(v)}
+function replace(id,...items){$(id).replaceChildren(...items)}
+function badge(label,cls=""){const b=node("span",null,"badge "+cls);b.append(node("span",null,"dot"),document.createTextNode(label));return b}
+function setBadge(id,label,cls=""){const b=$(id);b.className="badge "+cls;b.replaceChildren(node("span",null,"dot"),document.createTextNode(label))}
+function empty(msg,desc=""){const d=node("div",null,"empty");d.append(icon("info"),node("strong",msg));if(desc)d.append(node("span",desc));return d}
+function kpi(title,value,desc,ico,tone="blue",small=false){const box=node("div",null,"kpi"),head=node("div",null,"kpi-top"),mark=node("div",null,"kpi-icon "+tone);mark.append(icon(ico));head.append(node("span",title,"kpi-title"),mark);box.append(head,node("strong",value,"kpi-value"+(small?" small-value":"")),node("div",desc,"kpi-caption"));return box}
+function summaryRow(title,desc,value,ico,tone="blue"){const row=node("div",null,"summary-row"),mark=node("div",null,"mini-icon "+tone),copy=node("div");mark.append(icon(ico));copy.append(node("strong",title),node("p",desc));row.append(mark,copy,node("span",value,"summary-num num"));return row}
+function field(label,value){const e=node("div",null,"field");e.append(node("label",label),node("strong",safe(value)));return e}
+function dataTable(headers,rows){if(!rows.length)return empty("Aucune ligne dans cette sélection");const table=node("table"),thead=node("thead"),tr=node("tr"),body=node("tbody");for(const head of headers){const th=node("th",head);th.scope="col";tr.append(th)}thead.append(tr);for(const row of rows){const r=node("tr");for(const c of row){const cell=node("td");if(c instanceof Node)cell.append(c);else cell.textContent=safe(c);r.append(cell)}body.append(r)}table.append(thead,body);return table}
+function cellSub(first,second){const d=node("div");d.append(node("strong",safe(first)));if(second)d.append(node("span",second,"cell-sub"));return d}
+function statusBadge(status){return badge(status==="success"?"Success":status==="failed"?"Failed":safe(status),status==="success"?"good":status==="failed"?"high":"")}
+function heartbeat(c){return({recent:["Heartbeat récent","good"],delayed:["Heartbeat en retard","watch"],stale:["Heartbeat ancien","high"],clock_skew:["Horloge incohérente","watch"],historical:["Historique",""],unknown:["Non vérifié",""]}[c?.heartbeat_state]||["Non vérifié",""])}
+const summaries=()=>state.data?.summaries||[];
+const summary=name=>summaries().find(s=>s.pipeline===name)||null;
+const streamRows=()=>state.data?.streaming?.records||[];
+const batchRows=()=>state.data?.batch?.records||[];
+const consumers=()=>state.data?.consumers||[];
+const latestStream=()=>state.data?.streaming?.latest;
+const latestBatch=()=>state.data?.batch?.latest;
+const currentBatch=()=>state.data?.batch?.latest_success;
+const pipelineName=p=>p==="streaming_consumer"?"Streaming Consumer":p==="daily_batch"?"Daily Batch":safe(p);
+function statsBlock(label,value){const d=node("div",null,"pipeline-stat");d.append(node("span",label),node("strong",value));return d}
+function pipelineCard(kind,s){
+ const streaming=kind==="streaming",title=streaming?"Streaming Consumer":"Daily Batch",card=node("div",null,"pipeline-card"),head=node("header"),ident=node("div",null,"pipeline-identity"),mark=node("div",null,"mini-icon "+(streaming?"teal":"purple")),copy=node("div");mark.append(icon(streaming?"drift":"layers"));copy.append(node("h3",title),node("p",streaming?"Fenêtres de traitement non vides":"Agrégations quotidiennes"));ident.append(mark,copy);head.append(ident,badge(s?.recorded_count?"Métriques disponibles":"Aucune écriture",s?.recorded_count?"blue":""));card.append(head);
+ const data=node("div",null,"pipeline-data");
+ if(streaming)data.append(statsBlock("Fenêtres consignées",state.data?whole(s?.recorded_count??0):"—"),statsBlock("Messages consignés",whole(s?.recorded_message_sum)),statsBlock("Latence moy. des fenêtres",unit(s?.mean_window_latency_ms,"ms")),statsBlock("Part d'invalides",percent(s?.recorded_invalid_ratio)));
+ else data.append(statsBlock("Tentatives consignées",state.data?whole(s?.recorded_count??0):"—"),statsBlock("Statuts connus réussis",percent(s?.recorded_batch_success_ratio)),statsBlock("Durée moyenne des succès",unit(s?.mean_success_duration_ms,"ms")),statsBlock("Fenêtres de données distinctes",state.data?whole(s?.distinct_data_windows??0):"—"));
+ card.append(data);
+ const foot=node("footer"),b=node("button","Consulter", "btn");b.type="button";b.addEventListener("click",()=>navigate(kind));foot.append(node("span",s?.latest_recorded_at?"Dernière écriture : "+fullDate(s.latest_recorded_at):"Aucune métrique dans la période"),b);card.append(foot);return card
+}
+function renderOverview(){
+ const d=state.data,s=summary("streaming_consumer"),b=summary("daily_batch"),hist=state.source==="historical",count=d?summaries().reduce((n,s)=>n+(num(s.recorded_count)||0),0):null;
+ text("hero-name",hist?"Historique des traitements":"Données opérationnelles");text("hero-desc",hist?"Instantané restauré · période relative à la dernière métrique.":"Suivi des écritures du pipeline et des heartbeats enregistrés.");
+ setBadge("source-badge",state.failed?"Lecture indisponible":!d?"En attente":hist?"Historique restauré":"Données consultées",state.failed?"high":d?hist?"purple":"good":"");
+ text("hero-records",whole(count));text("hero-pipelines",d?whole(summaries().length):"—");text("hero-latest",fullDate(d?.source?.latest_recorded_at));text("hero-period",periodLabels[state.minutes]);
+ const conn=$("hero-conn");conn.classList.toggle("ok",!!d&&!state.failed);conn.classList.toggle("err",state.failed);text("hero-conn-text",state.failed?"Lecture indisponible":d?"Métriques consultées":"Connexion…");
+ text("overview-kpi-title",hist?"Indicateurs historiques":"Indicateurs opérationnels");text("overview-kpi-sub",hist?"Tentatives de batch et mesures du dernier succès.":"Volumes et activité observés dans la période sélectionnée.");
+ const recent=consumers().filter(c=>c.heartbeat_state==="recent").length;
+ if(hist){replace("overview-kpis",kpi("Tentatives batch",d?whole(b?.recorded_count??0):"—","Tentatives enregistrées","layers","purple"),kpi("Taux de succès consigné",percent(b?.recorded_batch_success_ratio),"Sur les statuts success/failed","shield","teal"),kpi("Durée moyenne",unit(b?.mean_success_duration_ms,"ms"),"Tentatives réussies mesurées","clock","blue",true),kpi("Dernier batch réussi",whole(currentBatch()?.nb_messages),"Mesures dans cette exécution","database","amber"))}
+ else {replace("overview-kpis",kpi("Messages streaming",whole(s?.recorded_message_sum),"Messages consignés dans les fenêtres","database","blue"),kpi("Fenêtres streaming",d?whole(s?.recorded_count??0):"—","Écritures non vides","drift","teal"),kpi("Part d'invalides",percent(s?.recorded_invalid_ratio),"Sur les fenêtres renseignées","alert","amber"),kpi("Heartbeats récents",d?whole(recent)+" / "+whole(consumers().length):"—","Indépendants de la période","wave","purple"))}
+ replace("pipeline-cards",pipelineCard("streaming",s),pipelineCard("batch",b));
+ if(hist||(!streamRows().length&&batchRows().length)){
+  text("overview-chart-title","Durées des tentatives batch");text("overview-chart-sub","Tentatives enregistrées, indépendamment de la journée traitée.");text("overview-chart-unit","ms");text("overview-chart-foot",batchRows().length?"Dernières "+whole(batchRows().length)+" tentatives affichées.":"Aucun batch dans la période.");setPlot("overview",batchRows(),[{key:"duration_ms",label:"Durée",color:"#7959d0",statusColor:true}],{type:"bar",ordinal:true,unit:"ms",empty:"Aucune durée batch disponible"});
+ }else{
+  text("overview-chart-title","Volume des fenêtres streaming");text("overview-chart-sub","Messages consignés par fenêtre de traitement.");text("overview-chart-unit","Messages");text("overview-chart-foot",streamRows().length?"Dernières "+whole(streamRows().length)+" fenêtres affichées.":"Aucune fenêtre dans la période.");setPlot("overview",streamRows(),[{key:"nb_messages",label:"Messages",color:"#2563eb"}],{type:"bar",unit:"msg",empty:"Aucune fenêtre streaming disponible"});
+ }
+ const latest=latestStream(),last=currentBatch(),cons=consumers()[0];
+ const [heartLabel,heartTone]=heartbeat(cons);
+ let points;
+ if(hist){points=[summaryRow("Tentatives échouées","Statuts failed consignés",b?whole(b.failed_count):"—","alert",b?.failed_count?"red":"teal"),summaryRow("Fenêtres de données distinctes","Les tentatives peuvent retraiter la même journée",b?whole(b.distinct_data_windows):"—","layers","purple"),summaryRow("Dernière durée réussie",last?day(last.window_start):"Aucun batch réussi",unit(last?.duration_ms,"ms"),"clock","blue")];text("overview-insight","L'historique est une photographie des écritures restaurées, pas l'état actuel des services.")}
+ else{points=[summaryRow("Dernière fenêtre streaming",latest?fullDate(latest.recorded_at):"Aucune écriture sélectionnée",whole(latest?.nb_messages),"database","blue"),summaryRow("P95 maximal par fenêtre",s?whole(s.p95_windows)+" fenêtres renseignées":"Non disponible",unit(s?.max_window_p95_ms,"ms"),"clock","amber"),summaryRow("Dernier événement traité",cons?.last_event_ts?fullDate(cons.last_event_ts):"Non observé",cons?age(cons.event_age_seconds):"—","wave",heartTone==="high"?"red":"teal")];text("overview-insight",cons?.heartbeat_state==="recent"&&num(cons.event_age_seconds)>120?"Le consumer signale une activité récente même si aucun nouvel événement n'a été traité récemment.":"Le heartbeat mesure une activité enregistrée, pas la disponibilité directe du service.")}
+ replace("overview-points",...points);
+}
+function qualityContent(s){
+ const valid=num(s?.quality_message_sum)!==null&&num(s?.quality_invalid_sum)!==null?num(s.quality_message_sum)-num(s.quality_invalid_sum):null,r=num(s?.recorded_invalid_ratio),wrap=node("div");
+ if(r===null){wrap.append(empty("Qualité non calculable","Les compteurs messages et invalides doivent être renseignés."));return wrap}
+ const bar=node("div",null,"quality-bar"),yes=node("span"),no=node("span",null,"invalid");yes.style.width=(Math.max(0,1-r)*100)+"%";no.style.width=(Math.max(0,r)*100)+"%";bar.append(yes,no);
+ const legend=node("div",null,"quality-legend");for(const [label,number,cls] of [["Valides",whole(valid),""],["Invalides",whole(s.quality_invalid_sum),"invalid"]]){const item=node("div"),i=node("i",null,cls),copy=node("span");copy.append(node("small",label),node("strong",number));item.append(i,copy);legend.append(item)}
+ wrap.append(node("strong",percent(r)+" invalides","num"),bar,legend,node("p",whole(s.quality_windows)+" fenêtres avec les deux compteurs.","analysis-callout"));return wrap
+}
+function renderStreaming(){
+ const s=summary("streaming_consumer"),rows=streamRows(),mode=$("stream-chart-mode").value,defs={nb_messages:["Messages","msg"],window_messages_per_second:["Débit","msg/s"],nb_anomalies:["Anomalies","évén."]};
+ replace("stream-kpis",kpi("Fenêtres consignées",state.data?whole(s?.recorded_count??0):"—","Fenêtres non vides","drift","blue"),kpi("Messages consignés",whole(s?.recorded_message_sum),"Somme des compteurs des fenêtres","database","teal"),kpi("Messages invalides",whole(s?.recorded_invalid_sum),percent(s?.recorded_invalid_ratio)+" sur les fenêtres renseignées","alert","amber"),kpi("Anomalies consignées",whole(s?.recorded_anomaly_sum),"Événements détectés par le pipeline","target","purple"));
+ const [label,u]=defs[mode]||defs.nb_messages;
+ setPlot("stream",rows,[{key:mode,label,color:"#2563eb"}],{type:"bar",unit:u,empty:"Aucune fenêtre streaming dans la période"});
+ setPlot("latency",rows,[{key:"avg_latency_ms",label:"Moyenne",color:"#2563eb"},{key:"p95_latency_ms",label:"P95 fenêtre",color:"#0d9488"}],{type:"line",unit:"ms",gap:150000,empty:"Aucune mesure de latence disponible"});
+ text("stream-chart-foot",rows.length?"Dernières "+whole(rows.length)+" fenêtres affichées · "+label:"Aucune écriture disponible");
+ text("latency-chart-foot",rows.length?"Ruptures de courbe lorsque les fenêtres ne sont pas contiguës.":"Aucune écriture disponible");
+ replace("stream-quality",qualityContent(s));
+ replace("latency-summary",summaryRow("Moyenne des latences moyennes",whole(s?.average_latency_windows)+" fenêtres renseignées",unit(s?.mean_window_latency_ms,"ms"),"clock","blue"),summaryRow("Maximum des P95 par fenêtre",whole(s?.p95_windows)+" fenêtres renseignées",unit(s?.max_window_p95_ms,"ms"),"chart","teal"),summaryRow("Débit de la dernière fenêtre","Messages / durée réelle de la fenêtre",unit(latestStream()?.window_messages_per_second,"msg/s"),"drift","purple"));
+ const sorted=rows.slice().reverse();
+ replace("stream-table",dataTable(["Enregistré (UTC)","Fenêtre (durée)","Messages","Invalides","Anomalies","Débit (msg/s)","Moy. (ms)","P95 (ms)","Statut"],sorted.map(r=>[cellSub(fullDate(r.recorded_at),"#"+r.id),cellSub(unit(r.window_span_seconds,"s"),clock(r.window_start)+" → "+clock(r.window_end)),whole(r.nb_messages),whole(r.nb_invalid),whole(r.nb_anomalies),fmt(r.window_messages_per_second,2),fmt(r.avg_latency_ms),fmt(r.p95_latency_ms),statusBadge(r.status)])));
+ $("export-stream").disabled=!rows.length||state.failed;
+}
+function renderBatch(){
+ const s=summary("daily_batch"),rows=batchRows(),last=currentBatch();
+ $("batch-source-hint").hidden=!state.data||!!s?.recorded_count;
+ replace("batch-kpis",kpi("Tentatives consignées",state.data?whole(s?.recorded_count??0):"—","Journal des agrégations","layers","purple"),kpi("Taux de succès consigné",percent(s?.recorded_batch_success_ratio),s?whole(s.success_count)+" succès · "+whole(s.failed_count)+" échecs":"Statuts success/failed connus","shield","teal"),kpi("Tentatives échouées",state.data?whole(s?.failed_count??0):"—","Statuts failed enregistrés","alert",s?.failed_count?"red":"amber"),kpi("Durée moyenne des succès",unit(s?.mean_success_duration_ms,"ms"),whole(s?.measured_success_durations)+" exécutions renseignées","clock","blue",true));
+ setPlot("batch",rows,[{key:"duration_ms",label:"Durée",color:"#0d9488",statusColor:true}],{type:"bar",unit:"ms",ordinal:true,empty:"Aucune durée batch dans cette sélection"});
+ text("batch-chart-foot",rows.length?whole(rows.length)+" dernières tentatives · ordre chronologique.":"Aucune tentative disponible");
+ setBadge("batch-success-badge",last?"Success":"Indisponible",last?"good":"");
+ if(last){const fields=node("div",null,"field-grid");fields.append(field("Journée traitée",day(last.window_start)),field("Enregistré le",fullDate(last.recorded_at)),field("Mesures de cette exécution",whole(last.nb_messages)),field("Invalides",whole(last.nb_invalid)),field("Taux d'invalides",percent(last.invalid_ratio)),field("Durée réelle",unit(last.duration_ms,"ms")));replace("batch-last",fields)}
+ else replace("batch-last",empty("Aucun batch réussi dans cette sélection"));
+ text("batch-window-note",s?whole(s.recorded_count)+" tentatives pour "+whole(s.distinct_data_windows)+" fenêtre(s) de données distincte(s). Les volumes de relance ne sont pas additionnés comme des mesures uniques.":"Les tentatives peuvent retraiter la même journée.");
+ replace("batch-table",dataTable(["Enregistré (UTC)","Journée traitée","Messages","Invalides","Taux invalides","Durée (ms)","Statut"],rows.slice().reverse().map(r=>[cellSub(fullDate(r.recorded_at),"#"+r.id),day(r.window_start),whole(r.nb_messages),whole(r.nb_invalid),percent(r.invalid_ratio),fmt(r.duration_ms),statusBadge(r.status)])));
+ $("export-batch").disabled=!rows.length||state.failed;
+}
+function renderConsumers(){
+ const d=state.data,hist=state.source==="historical",rows=consumers(),p=d?.policy||{};
+ setBadge("consumer-source",hist?"Instantané historique":"Activité enregistrée",hist?"purple":"blue");$("consumer-history").hidden=!hist;
+ const recent=rows.filter(r=>r.heartbeat_state==="recent").length,delayed=rows.filter(r=>["delayed","stale","clock_skew"].includes(r.heartbeat_state)).length;
+ replace("consumer-kpis",kpi("Consumers connus",d?whole(rows.length):"—","Présents dans stream_progress","wave","blue"),kpi("Heartbeats récents",d&&!hist?whole(recent):"—",hist?"Non évalués sur l'historique":"Dernier contrôle de fraîcheur","check","teal"),kpi("Heartbeats à examiner",d&&!hist?whole(delayed):"—",hist?"Non évalués sur l'historique":"Retard, ancien ou horloge incohérente","alert","amber"));
+ const cards=rows.map(c=>{const card=node("article",null,"status-card"),head=node("header",null,"status-card-head"),ident=node("div",null,"info"),mark=node("div",null,"mini-icon teal"),copy=node("div");mark.append(icon("wave"));copy.append(node("h3",safe(c.consumer_name)),node("small",hist?"Progression historique":"Activité observée"));ident.append(mark,copy);const [label,tone]=heartbeat(c);head.append(ident,badge(state.failed?"Dernier état · non actualisé":label,state.failed?"watch":tone));card.append(head);const grid=node("div",null,"status-card-grid");for(const [label,value,detail] of [["Dernier heartbeat",fullDate(c.last_heartbeat),hist?"Historique":age(c.heartbeat_age_seconds)+" avant le contrôle"],["Dernier événement traité",fullDate(c.last_event_ts),hist?"Historique":age(c.event_age_seconds)+" avant le contrôle"],["Messages traités (compteur)",whole(c.messages_processed),"Cumul depuis la progression enregistrée"]]){const cell=node("div");cell.append(node("label",label),node("strong",value),node("small",detail));grid.append(cell)}card.append(grid);return card});
+ replace("consumer-list",...(cards.length?cards:[empty("Aucun consumer disponible","Aucune progression enregistrée dans cette source.")]));
+ replace("heartbeat-policy",field("Heartbeat attendu",unit(p.heartbeat_expected_seconds,"s",0)),field("Récent",p.heartbeat_recent_seconds===undefined?"—":"≤ "+whole(p.heartbeat_recent_seconds)+" s"),field("En retard",p.heartbeat_stale_seconds===undefined?"—":"> "+whole(p.heartbeat_recent_seconds)+" s et ≤ "+whole(p.heartbeat_stale_seconds)+" s"),field("Ancien",p.heartbeat_stale_seconds===undefined?"—":"> "+whole(p.heartbeat_stale_seconds)+" s"));
+}
+function renderJournal(){
+ const rows=state.data?.logs||[],pipeline=$("journal-pipeline").value,status=$("journal-status").value,search=$("journal-search").value.toLowerCase().trim();
+ state.journal=rows.filter(r=>(!pipeline||r.pipeline===pipeline)&&(!status||(status==="other"?!["success","failed"].includes(r.status):r.status===status))&&(!search||[r.id,r.pipeline,r.status,r.recorded_at,r.window_start,fullDate(r.recorded_at)].some(x=>String(x||"").toLowerCase().includes(search))));
+ text("journal-count",whole(state.journal.length)+" / "+whole(rows.length)+" lignes");text("log-limit",state.data?whole(state.data.log_limit)+" max.":"—");
+ text("journal-detail",state.data?"Dernières écritures dans la période sélectionnée.":"En attente des données.");replace("journal-table",dataTable(["ID / enregistré (UTC)","Pipeline","Fenêtre de données","Messages","Invalides","Anomalies","Moy. (ms)","P95 (ms)","Durée (ms)","Statut"],state.journal.map(r=>[cellSub("#"+safe(r.id),fullDate(r.recorded_at)),pipelineName(r.pipeline),r.pipeline==="daily_batch"?day(r.window_start):cellSub(clock(r.window_start),clock(r.window_end)),whole(r.nb_messages),whole(r.nb_invalid),whole(r.nb_anomalies),fmt(r.avg_latency_ms),fmt(r.p95_latency_ms),fmt(r.duration_ms),statusBadge(r.status)])));
+ $("export-journal").disabled=!state.journal.length||state.failed;
+}
+function renderNotes(){const notes=state.data?.policy?.notes||{};for(const [id,key] of [["note-airflow","airflow"],["note-stream","streaming"],["note-batch","batch"],["note-latency","latency"],["note-progress","progress"]]){if(notes[key])text(id,notes[key])}}
+function renderAll(){renderOverview();renderStreaming();renderBatch();renderConsumers();renderJournal();renderNotes();requestAnimationFrame(drawVisible)}
+function setPlot(id,rows,series,opts){state.charts[id]={rows,series,opts,hover:null};const wrap=$("chart-"+id+"-wrap"),no=$("chart-"+id+"-empty");const available=rows.some(r=>series.some(s=>num(r[s.key])!==null));wrap.hidden=!available;no.hidden=available;if(!available)no.replaceChildren(empty(opts.empty||"Aucune donnée disponible"));wrap.querySelector(".chart-tooltip").hidden=true}
+function chartTime(value,span){if(!Number.isFinite(value))return"—";return new Intl.DateTimeFormat("fr-FR",span>86400000?{day:"2-digit",month:"short",hour:"2-digit",timeZone:"UTC"}:{hour:"2-digit",minute:"2-digit",timeZone:"UTC"}).format(new Date(value))}
+function drawPlot(id){
+ const c=state.charts[id],canvas=$("chart-"+id),wrap=$("chart-"+id+"-wrap");if(!c||wrap.hidden||canvas.closest(".view")?.hidden)return;
+ const box=canvas.getBoundingClientRect();if(box.width<50||box.height<50)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=box.width,h=box.height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+ const {rows,series,opts}=c,p={l:49,r:14,t:15,b:28},pw=w-p.l-p.r,ph=h-p.t-p.b;
+ const all=rows.flatMap(r=>series.map(s=>num(r[s.key])).filter(v=>v!==null&&v>=0));if(!all.length)return;
+ const rawMax=Math.max(...all,0.01),step0=rawMax/4,mag=Math.pow(10,Math.floor(Math.log10(step0))),norm=step0/mag,step=(norm<=1?1:norm<=2?2:norm<=5?5:10)*mag,max=Math.ceil(rawMax/step)*step;
+ const times=rows.map(r=>timestamp(r.recorded_at)),valid=times.filter(Number.isFinite),first=valid.length?Math.min(...valid):0,last=valid.length?Math.max(...valid):0,span=last-first;
+ const bar=opts.type==="bar",bw=Math.min(22,pw/Math.max(1,rows.length)*.7);
+ const x=i=>opts.ordinal||span<=0?p.l+(i+.5)/Math.max(1,rows.length)*pw:p.l+(bar?bw/2:0)+(times[i]-first)/span*(pw-(bar?bw:0));
+ const y=v=>p.t+ph-(Math.max(0,Math.min(max,v))/max)*ph;
+ c.positions=rows.map((r,i)=>x(i));ctx.font="10px "+getComputedStyle(document.body).fontFamily;ctx.textAlign="right";ctx.textBaseline="middle";
+ for(let tick=0;tick<=max+step/10;tick+=step){const yy=y(tick);ctx.strokeStyle="#e7edf5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(w-p.r,yy);ctx.stroke();ctx.fillStyle="#71829a";ctx.fillText(tick.toLocaleString("fr-FR",{maximumFractionDigits:2}),p.l-7,yy)}
+ ctx.textAlign="center";ctx.textBaseline="top";ctx.fillStyle="#71829a";const ticks=Math.min(Math.max(2,Math.floor(pw/85)),5);
+ if(opts.ordinal||span<=0){const ids=[...new Set(Array.from({length:Math.min(ticks,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(ticks,rows.length)-1))))];for(const i of ids)ctx.fillText(opts.ordinal?"#"+safe(rows[i].id):chartTime(times[i],span),x(i),h-p.b+8)}
+ else for(let i=0;i<ticks;i++){let f=i/(ticks-1);ctx.fillText(chartTime(first+f*span,span),p.l+f*pw,h-p.b+8)}
+ if(bar){const s=series[0];rows.forEach((r,i)=>{const v=num(r[s.key]);if(v===null||v<0||!Number.isFinite(x(i)))return;const color=s.statusColor?r.status==="failed"?"#c9645b":r.status==="success"?"#0d9488":"#94a3b8":s.color;ctx.fillStyle=color;const height=Math.max(1,y(0)-y(v));ctx.fillRect(x(i)-bw/2,y(0)-height,bw,height)})}
+ else for(const s of series){ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();let prev=null;rows.forEach((r,i)=>{const v=num(r[s.key]);if(v===null||v<0||!Number.isFinite(x(i))){prev=null;return}const separated=prev!==null&&opts.gap&&times[i]-times[prev]>opts.gap;if(prev===null||separated)ctx.moveTo(x(i),y(v));else ctx.lineTo(x(i),y(v));prev=i});ctx.stroke();if(rows.length<=100){ctx.fillStyle=s.color;rows.forEach((r,i)=>{const v=num(r[s.key]);if(v===null||v<0||!Number.isFinite(x(i)))return;ctx.beginPath();ctx.arc(x(i),y(v),1.8,0,Math.PI*2);ctx.fill()})}}
+ if(c.hover!==null&&rows[c.hover]){const xx=x(c.hover);ctx.strokeStyle="#8398bc";ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(xx,p.t);ctx.lineTo(xx,h-p.b);ctx.stroke();ctx.setLineDash([])}
+}
+function drawVisible(){for(const id of Object.keys(state.charts))drawPlot(id)}
+function chartEvents(id){const canvas=$("chart-"+id),tip=$("chart-"+id+"-wrap").querySelector(".chart-tooltip");function hover(e){const c=state.charts[id];if(!c?.positions?.length)return;const x=e.clientX-canvas.getBoundingClientRect().left;let best=0;for(let i=1;i<c.positions.length;i++)if(Math.abs(c.positions[i]-x)<Math.abs(c.positions[best]-x))best=i;c.hover=best;const r=c.rows[best];tip.textContent=fullDate(r.recorded_at)+"\n"+c.series.map(s=>s.label+" : "+(num(r[s.key])===null?"—":fmt(r[s.key],s.key==="nb_messages"||s.key==="nb_anomalies"?0:2)+" "+c.opts.unit)).join("\n");tip.hidden=false;drawPlot(id)}canvas.addEventListener("pointermove",hover);canvas.addEventListener("pointerdown",hover);canvas.addEventListener("pointerleave",()=>{tip.hidden=true;if(state.charts[id])state.charts[id].hover=null;drawPlot(id)})}
+for(const id of ["overview","stream","latency","batch"])chartEvents(id);
+function showView(name){if(!Object.hasOwn(views,name))name="overview";state.view=name;for(const key of Object.keys(views))$("view-"+key).hidden=key!==name;for(const b of document.querySelectorAll("[data-view]")){const active=b.dataset.view===name;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}text("crumb",views[name]);$("shell").classList.remove("mobile-open");$("toggle").setAttribute("aria-expanded",String(window.innerWidth>870&&!$("shell").classList.contains("collapsed")));window.scrollTo({top:0,behavior:"instant"});const view=$("view-"+name);view.classList.remove("play");void view.offsetWidth;view.classList.add("play");setTimeout(()=>view.classList.remove("play"),1300);requestAnimationFrame(drawVisible)}
+function navigate(name){if(location.hash.slice(1)===name)showView(name);else location.hash=name}
+function sideStatus(){const dot=$("side-dot");dot.className="dot"+(state.failed?" err":state.data?" ok":"");text("side-status",state.failed?"Lecture indisponible":state.data?"Métriques accessibles":"Connexion en cours");text("side-detail",state.failed?"Vérifier la connexion à PostgreSQL":state.data?state.source==="historical"?"Source historique restaurée":"Source opérationnelle":"Lecture des métriques DataOps")}
+function syncRefresh(){const b=$("refresh");b.disabled=state.loading;b.classList.toggle("spin",state.loading);$("loadbar").classList.toggle("on",state.loading)}
+function syncAuto(){const a=$("auto"),on=state.auto&&state.source==="live";a.disabled=state.source==="historical";a.classList.toggle("paused",!on);a.setAttribute("aria-pressed",String(on));a.replaceChildren(icon(on?"pause":"play"),node("span",state.source==="historical"?"Instantané":on?"Auto · 15 s":"En pause"))}
+async function refresh(){
+ const key=state.source+"|"+state.minutes;
+ if(state.loading&&state.key===key)return;
+ const changed=state.key!==key;state.key=key;
+ if(state.abort)state.abort.abort();const ctrl=new AbortController(),seq=++state.seq;state.abort=ctrl;state.loading=true;
+ if(changed){state.data=null;state.failed=false;$("load-error").hidden=true;text("checked","Lecture en cours");text("scope-label","—");renderAll();sideStatus()}
+ syncRefresh();const timer=setTimeout(()=>ctrl.abort(),25000);
+ try{const params=new URLSearchParams({source:state.source,minutes:state.minutes});const response=await fetch("/api/dataops-monitoring?"+params,{signal:ctrl.signal,cache:"no-store"});if(!response.ok){let msg="HTTP "+response.status;try{const j=await response.json();if(typeof j.detail==="string")msg=j.detail}catch(_){}throw Error(msg)}const d=await response.json();if(seq!==state.seq)return;if(!Array.isArray(d.summaries)||!d.source||!d.streaming||!d.batch||!Array.isArray(d.consumers))throw Error("Réponse de l'API inattendue");
+ state.data=d;state.failed=false;$("load-error").hidden=true;text("checked","Actualisé à "+clock(d.server_time));text("scope-label",(state.source==="historical"?"Référence au ":"Jusqu'au ")+fullDate(d.source.scope_end));renderAll()}
+ catch(err){if(seq!==state.seq)return;state.failed=true;$("load-error").hidden=false;text("error-text",(state.data?"Dernier instantané affiché, non actualisé. ":"")+(err.name==="AbortError"?"Délai de réponse dépassé.":err.message));renderAll()}
+ finally{clearTimeout(timer);if(seq===state.seq){state.loading=false;sideStatus();syncRefresh()}}
+}
+function csvCell(v){let t=v===null||v===undefined?"":String(v);if(/^[=+@-]/.test(t)&&!/^-?\d+(\.\d+)?$/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}
+const exportColumns=["id","pipeline","recorded_at","window_start","window_end","nb_messages","nb_invalid","nb_anomalies","avg_latency_ms","p95_latency_ms","duration_ms","window_span_seconds","window_messages_per_second","status"];
+function exportCSV(filename,rows){if(!rows.length||state.failed)return;const str="\ufeff"+[exportColumns,...rows.map(r=>exportColumns.map(k=>r[k]))].map(row=>row.map(csvCell).join(";")).join("\r\n");const url=URL.createObjectURL(new Blob([str],{type:"text/csv;charset=utf-8"}));const a=node("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("toggle").addEventListener("click",()=>{const shell=$("shell"),open=window.innerWidth<=870?shell.classList.toggle("mobile-open"):!shell.classList.toggle("collapsed");$("toggle").setAttribute("aria-expanded",String(open));try{if(window.innerWidth>870)localStorage.setItem("aq-dataops-collapsed",shell.classList.contains("collapsed")?"1":"0")}catch(_){}setTimeout(drawVisible,350)});
+$("scrim").addEventListener("click",()=>{$("shell").classList.remove("mobile-open");$("toggle").setAttribute("aria-expanded","false")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("shell").classList.contains("mobile-open")){$("shell").classList.remove("mobile-open");$("toggle").setAttribute("aria-expanded","false")}});
+document.querySelectorAll("[data-view]").forEach(b=>{b.dataset.tip=b.getAttribute("title")||b.textContent.trim();b.setAttribute("aria-label",b.dataset.tip);b.addEventListener("click",()=>navigate(b.dataset.view))});
+window.addEventListener("hashchange",()=>showView(location.hash.slice(1)));
+try{if(window.innerWidth>870&&localStorage.getItem("aq-dataops-collapsed")==="1"){$("shell").classList.add("collapsed");$("toggle").setAttribute("aria-expanded","false")}}catch(_){}
+$("source").addEventListener("change",()=>{state.source=$("source").value;state.minutes=state.source==="historical"?"0":"1440";$("period").value=state.minutes;syncAuto();refresh()});
+$("period").addEventListener("change",()=>{state.minutes=$("period").value;refresh()});
+$("refresh").addEventListener("click",refresh);
+$("auto").addEventListener("click",()=>{if(state.source!=="live")return;state.auto=!state.auto;syncAuto();if(state.auto)refresh()});
+$("stream-chart-mode").addEventListener("change",()=>{renderStreaming();requestAnimationFrame(drawVisible)});
+$("journal-pipeline").addEventListener("change",renderJournal);$("journal-status").addEventListener("change",renderJournal);$("journal-search").addEventListener("input",renderJournal);
+$("export-stream").addEventListener("click",()=>exportCSV("airquality-streaming-"+state.source+".csv",streamRows().slice().reverse()));
+$("export-batch").addEventListener("click",()=>exportCSV("airquality-batch-"+state.source+".csv",batchRows().slice().reverse()));
+$("export-journal").addEventListener("click",()=>exportCSV("airquality-dataops-journal-"+state.source+".csv",state.journal));
+if(window.ResizeObserver){const observer=new ResizeObserver(drawVisible);for(const id of ["overview","stream","latency","batch"])observer.observe($("chart-"+id+"-wrap"))}else window.addEventListener("resize",drawVisible);
+syncAuto();renderAll();showView(location.hash.slice(1)||"overview");refresh();
+setInterval(()=>{if(state.source==="live"&&state.auto&&!document.hidden)refresh()},15000);
+</script>
+</body>
+</html>
