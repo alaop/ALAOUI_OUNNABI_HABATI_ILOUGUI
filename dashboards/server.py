@@ -152,3 +152,11 @@ def ml_monitoring_page():
     return FileResponse(
         root / "dashboards/ml_monitoring.html"
     )
+
+from .dataops_monitoring import router as dataops_router
+
+app.include_router(dataops_router)
+
+@app.get("/dataops")
+def dataops_page():
+    return FileResponse(root / "dashboards/dataops_monitoring.html")
