@@ -12,9 +12,35 @@ load_dotenv(root / ".env")
 app = FastAPI(title="AirQuality Monitoring")
 
 
+# Portail Phase 4 (KAN-53)
 @app.get("/")
 def home():
+    return FileResponse(root / "dashboards/portal.html")
+
+
+@app.get("/air-quality")
+def air_quality_page():
     return FileResponse(root / "dashboards/index.html")
+
+
+@app.get("/catalog/")
+def catalog_page():
+    return FileResponse(root / "catalog/index.html")
+
+
+@app.get("/catalog/{filename}")
+def catalog_data(filename: str):
+    # Exposer uniquement les fichiers JSON publics nécessaires au catalogue.
+    if filename not in {"metadata.json", "lineage.json", "quality.json"}:
+        raise HTTPException(status_code=404, detail="Fichier non disponible")
+    path = root / "catalog" / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Fichier du catalogue non généré")
+    return FileResponse(
+        path,
+        media_type="application/json",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/api/monitoring")

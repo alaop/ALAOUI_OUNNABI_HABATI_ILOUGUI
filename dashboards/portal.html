@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F172A">
+<title>AirQuality | Portail DataMLOps</title>
+<style>
+:root{color-scheme:light;--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--blue:#2563EB;--teal:#0D9488;--radius:20px;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.04);--shadow-lg:0 18px 38px -16px rgba(15,23,42,.28);font-family:Inter,Manrope,"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(820px 380px at 90% -80px,rgba(37,99,235,.09),transparent 70%),radial-gradient(680px 340px at 4% -60px,rgba(13,148,136,.08),transparent 70%)}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprites{position:absolute;width:0;height:0;overflow:hidden}
+
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadedown{from{opacity:0;transform:translateY(-10px)}}
+@keyframes sweep{0%{left:-160px}35%,100%{left:112%}}
+@keyframes dash{to{stroke-dashoffset:-140}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-26px,16px) scale(1.12)}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(62,171,212,.45)}100%{box-shadow:0 0 0 30px rgba(62,171,212,0)}}
+@keyframes flow{to{background-position:-24px 0}}
+@keyframes flowv{to{background-position:0 -24px}}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+
+/* Barre supérieure */
+.top{position:sticky;top:0;z-index:20;height:74px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;animation:fadedown .5s var(--ease) backwards}
+.top-inner{width:min(1190px,calc(100% - 64px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:42px;height:42px;display:block;filter:drop-shadow(0 6px 14px rgba(37,99,235,.38));transition:transform .35s var(--ease)}
+.brand:hover .brand-logo{transform:rotate(-6deg) scale(1.06)}
+.brand-copy{display:grid;line-height:1.2}
+.brand-copy strong{font-size:19px;letter-spacing:-.5px;font-weight:700}
+.brand-copy small{font-size:11.5px;color:var(--muted);font-weight:550;margin-top:3px;letter-spacing:.3px}
+.docs{display:flex;align-items:center;gap:8px;font-weight:650;font-size:13px;color:#475569;border:1px solid var(--line);border-radius:99px;padding:9px 16px;background:#fff;box-shadow:var(--shadow);transition:all .2s var(--ease)}
+.docs .icon{width:17px;height:17px}
+.docs:hover{background:#eff4ff;color:var(--blue);border-color:#b9c9fa;transform:translateY(-1px)}
+
+main{width:min(1190px,calc(100% - 64px));margin:34px auto 0}
+
+/* Bannière */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:310px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);align-items:center;gap:18px;border-radius:24px;padding:44px 50px;color:#fff;background:linear-gradient(115deg,#0F172A 0%,#16305f 58%,#0d5d62 100%);box-shadow:0 26px 54px -26px rgba(15,23,42,.65),inset 0 0 0 1px rgba(255,255,255,.06);animation:rise .7s var(--ease) backwards}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,rgba(185,218,255,.06) 0 1px,transparent 1px 30px),repeating-linear-gradient(0deg,rgba(185,218,255,.06) 0 1px,transparent 1px 30px);-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000);mask-image:linear-gradient(90deg,transparent 18%,#000)}
+.hero::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:150px;left:-170px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);animation:sweep 8s ease-in-out infinite 1.6s}
+.hero-wave{position:absolute;z-index:-1;right:0;bottom:0;width:62%;height:100%;opacity:.85;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+.hero-wave path{fill:none;stroke-linecap:round}
+.hero-wave .w1{stroke:rgba(96,165,250,.5);stroke-width:2;stroke-dasharray:8 10;animation:dash 8s linear infinite}
+.hero-wave .w2{stroke:rgba(45,212,191,.38);stroke-width:1.6;stroke-dasharray:4 12;animation:dash 12s linear infinite reverse}
+.hero-orb{position:absolute;z-index:-1;right:10%;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.3),transparent 68%);animation:drift 10s ease-in-out infinite}
+.hero-copy{max-width:660px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.3px;color:#cfe9ef;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 13px;border-radius:99px;margin-bottom:20px;animation:rise .6s var(--ease) backwards .15s}
+.eyebrow i{position:relative;width:8px;height:8px;border-radius:50%;background:#2dd4bf}
+.eyebrow i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid #2dd4bf;animation:ping 2.4s ease-out infinite}
+.hero h1{font-size:clamp(32px,4.4vw,50px);letter-spacing:-1.8px;font-weight:760;line-height:1.1;margin:0 0 16px;animation:rise .65s var(--ease) backwards .2s}
+.hero h1 span{background:linear-gradient(100deg,#83dcf2,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:15.5px;line-height:1.65;color:#c4d6e9;max-width:560px;margin:0 0 26px;animation:rise .65s var(--ease) backwards .28s}
+.cta{display:flex;flex-wrap:wrap;gap:12px;animation:rise .65s var(--ease) backwards .36s}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:650;font-size:13.5px;padding:12px 20px;border-radius:12px;transition:all .22s var(--ease);white-space:nowrap}
+.btn .icon{width:17px;height:17px;transition:transform .25s var(--ease)}
+.btn:hover .icon{transform:translateX(3px)}
+.btn.primary{background:#fff;color:#0F172A;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(0,0,0,.55)}
+.btn.ghost{color:#e2ecfa;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.btn.ghost:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+
+/* Orbite */
+.hero-visual{height:230px;display:flex;align-items:center;justify-content:center;animation:rise .8s var(--ease) backwards .3s}
+.data-orbit{position:relative;width:290px;height:220px}
+.orbit-ring{position:absolute;left:50%;top:50%;width:196px;height:196px;transform:translate(-50%,-50%);border:1px dashed rgba(156,222,242,.38);border-radius:50%;animation:spin 40s linear infinite}
+.orbit-ring.inner{width:128px;height:128px;border-style:solid;border-color:rgba(153,228,227,.22);animation-duration:26s;animation-direction:reverse}
+.orbit-line{position:absolute;left:46px;right:46px;top:50%;height:2px;background:repeating-linear-gradient(90deg,rgba(173,210,238,.5) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:flow 1.6s linear infinite}
+.orbit-line.vertical{left:50%;right:auto;width:2px;height:150px;top:35px;background:repeating-linear-gradient(0deg,rgba(173,210,238,.5) 0 6px,transparent 6px 12px);background-size:2px 24px;animation:flowv 1.6s linear infinite}
+.orbit-core{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:22px;background:linear-gradient(145deg,#3285d8,#0d9488);display:grid;place-items:center;border:1px solid rgba(196,240,255,.4);animation:halo 2.6s ease-out infinite}
+.orbit-core .icon{width:38px;height:38px;color:#fff}
+.orbit-node{position:absolute;z-index:2;width:46px;height:46px;border:1px solid rgba(217,231,253,.25);border-radius:13px;display:grid;place-items:center;background:rgba(40,71,104,.85);backdrop-filter:blur(4px);box-shadow:0 8px 20px rgba(6,27,64,.35);animation:float 4.6s ease-in-out infinite}
+.orbit-node .icon{width:23px;height:23px}
+.node-a{left:20px;top:87px;color:#a4c5ff}
+.node-b{right:20px;top:87px;color:#93ecce;animation-delay:-1.2s}
+.node-c{top:2px;left:122px;color:#d3c5ff;animation-delay:-2.4s}
+.node-d{bottom:2px;left:122px;color:#ffd39b;animation-delay:-3.4s}
+
+/* Titres de section */
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:38px 0 18px;animation:rise .6s var(--ease) backwards .2s}
+.section-head h2{font-size:24px;letter-spacing:-.7px;line-height:1.3;margin:0;position:relative;padding-left:15px}
+.section-head h2::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:linear-gradient(180deg,var(--blue),var(--teal))}
+.section-head p{font-size:13.5px;color:var(--muted);margin:5px 0 0 15px}
+
+/* Modules */
+.modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.module{--tone:#2563EB;--tint:#edf3ff;--soft:#1a50b4;--mx:50%;--my:50%;display:flex;flex-direction:column;position:relative;padding:28px 28px 22px;min-height:244px;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform .3s var(--ease),box-shadow .3s,border-color .3s;isolation:isolate;animation:rise .65s var(--ease) backwards}
+.module:nth-child(1){animation-delay:.3s}.module:nth-child(2){animation-delay:.38s}.module:nth-child(3){animation-delay:.46s}.module:nth-child(4){animation-delay:.54s}
+.module::before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--tone),transparent 85%)}
+.module::after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(340px circle at var(--mx) var(--my),color-mix(in srgb,var(--tone) 12%,transparent),transparent 65%);opacity:0;transition:opacity .3s}
+.module:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--tone) 55%,#fff)}
+.module:hover::after{opacity:1}
+.module:active{transform:translateY(-2px) scale(.995)}
+.module.teal{--tone:#0D9488;--tint:#e4f6f2;--soft:#087369}
+.module.purple{--tone:#7959d0;--tint:#f0ebfb;--soft:#6947b4}
+.module.amber{--tone:#d38a32;--tint:#fdf2e2;--soft:#9c5b15}
+.module-top{display:flex;align-items:flex-start;justify-content:space-between;gap:13px}
+.module-icon{width:58px;height:58px;display:grid;place-items:center;background:linear-gradient(135deg,var(--tint),color-mix(in srgb,var(--tint) 50%,#fff));color:var(--tone);border-radius:16px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 14%,#fff);transition:transform .35s var(--ease)}
+.module-icon .icon{width:29px;height:29px}
+.module:hover .module-icon{transform:scale(1.08) rotate(-5deg)}
+.module-num{font-size:12px;font-weight:700;letter-spacing:1px;color:#b4c0d0;font-variant-numeric:tabular-nums;margin-left:auto;padding-top:6px;transition:color .25s}
+.module:hover .module-num{color:var(--tone)}
+.module-go{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f6f8fb;border:1px solid #eaf0f5;color:#7b8ba4;transition:all .25s var(--ease)}
+.module-go .icon{width:17px;height:17px}
+.module:hover .module-go{color:#fff;background:var(--tone);border-color:var(--tone);transform:translateX(3px)}
+.module h3{font-size:22px;letter-spacing:-.6px;margin:20px 0 7px}
+.module p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 20px;max-width:470px}
+.module-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #edf1f5;padding-top:15px;margin-top:auto}
+.feature-list{display:flex;flex-wrap:wrap;gap:7px;font-size:11.5px;font-weight:600;color:#5b6d88}
+.feature-list span{border-radius:99px;padding:5px 11px;background:#f3f6fa;transition:background .25s,color .25s}
+.module:hover .feature-list span{background:var(--tint);color:var(--soft)}
+.action{font-size:12.5px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.action .icon{width:15px;height:15px;transition:transform .25s var(--ease)}
+.module:hover .action .icon{transform:translateX(4px)}
+
+footer{width:min(1190px,calc(100% - 64px));margin:32px auto 0;padding:20px 0 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;color:#7a8aa0;font-size:12.5px;animation:rise .6s var(--ease) backwards .7s}
+footer strong{font-weight:650;color:#475569}
+
+@media(max-width:900px){.top-inner,main,footer{width:calc(100% - 36px)}.hero{padding:34px 30px;grid-template-columns:1fr 220px}.hero-visual{transform:scale(.8);transform-origin:center}.module{padding:24px 22px 18px}}
+@media(max-width:700px){.top{height:66px}.brand-logo{width:38px;height:38px}.brand-copy strong{font-size:17px}.docs{padding:9px 11px;font-size:12px}.docs .doc-text{display:none}main{margin-top:20px}.hero{padding:28px 24px;grid-template-columns:1fr;min-height:0;border-radius:18px}.hero h1{letter-spacing:-1px;font-size:32px}.hero p{font-size:14.5px}.hero-visual{display:none}.hero-wave{width:100%;opacity:.45}.section-head{margin:28px 0 14px}.section-head h2{font-size:21px}.modules{grid-template-columns:1fr;gap:14px}.module{min-height:210px}.module h3{font-size:20px}footer{flex-wrap:wrap;margin-top:24px}.btn{padding:11px 16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="i-model" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1.3"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v5a2 2 0 0 0 2 2H14M14 6.5h3.5a0 0 0 0 1 0 0V14M14 3l3.5 3.5L14 10"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h18a2.5 2.5 0 1 1-2.5 2.5M5 16h8a3 3 0 1 1-3 3"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8m-8 4h6"/></symbol>
+</svg>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/" aria-label="AirQuality, accueil">
+      <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="brand-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#brand-g)"/><path d="M9 15h15a4 4 0 1 0-4-4M9 21h21a4 4 0 1 1-4 4M9 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="12" r="2.2" fill="#fff" opacity=".9"/></svg>
+      <div class="brand-copy"><strong>AirQuality</strong><small>DataMLOps</small></div>
+    </a>
+    <a class="docs" href="/docs" aria-label="Documentation de l'API"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg><span class="doc-text">Documentation API</span></a>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="portal-title">
+    <svg class="hero-wave" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 130C50 50 100 200 160 126S270 40 330 128 450 196 600 100"/><path class="w2" d="M0 156C60 88 110 208 180 152S290 90 360 156 470 200 600 134"/></svg>
+    <span class="hero-orb" aria-hidden="true"></span>
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i>Plateforme DataMLOps</span>
+      <h1 id="portal-title">Plateforme de surveillance<br>de la <span>qualité de l’air</span></h1>
+      <p>Consultez le catalogue des données, surveillez les capteurs et les anomalies, et suivez les modèles ML ainsi que les traitements DataOps.</p>
+      <div class="cta"><a class="btn primary" href="/catalog/">Explorer le catalogue <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="/air-quality">Voir le monitoring <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="data-orbit"><div class="orbit-ring"></div><div class="orbit-ring inner"></div><div class="orbit-line"></div><div class="orbit-line vertical"></div><div class="orbit-core"><svg class="icon"><use href="#i-wind"/></svg></div><div class="orbit-node node-a"><svg class="icon"><use href="#i-db"/></svg></div><div class="orbit-node node-b"><svg class="icon"><use href="#i-wave"/></svg></div><div class="orbit-node node-c"><svg class="icon"><use href="#i-model"/></svg></div><div class="orbit-node node-d"><svg class="icon"><use href="#i-flow"/></svg></div></div>
+    </div>
+  </section>
+  <div class="section-head"><div><h2>Espaces de travail</h2><p>Sélectionnez le module que vous souhaitez consulter.</p></div></div>
+  <section class="modules" aria-label="Modules de la plateforme">
+    <a class="module" href="/catalog/">
+      <div class="module-top"><div class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-db"/></svg></div><span class="module-num" aria-hidden="true">01</span><span class="module-go" style="margin-left:12px"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <h3>Data Catalog</h3>
+      <p>Explorez les tables, les capteurs, la lignée des données et les indicateurs de qualité.</p>
+      <div class="module-bottom"><div class="feature-list"><span>Métadonnées</span><span>Lineage</span><span>Data Quality</span></div><span class="action">Ouvrir le catalogue <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+    </a>
+    <a class="module teal" href="/air-quality">
+      <div class="module-top"><div class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg></div><span class="module-num" aria-hidden="true">02</span><span class="module-go" style="margin-left:12px"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <h3>Air Quality Monitoring</h3>
+      <p>Suivez les mesures environnementales, les stations IoT, les anomalies et les incidents.</p>
+      <div class="module-bottom"><div class="feature-list"><span>Temps réel</span><span>Cartographie</span><span>Alertes</span></div><span class="action">Ouvrir le monitoring <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+    </a>
+    <a class="module purple" href="/ml-monitoring">
+      <div class="module-top"><div class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg></div><span class="module-num" aria-hidden="true">03</span><span class="module-go" style="margin-left:12px"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <h3>ML Model Monitoring</h3>
+      <p>Consultez les performances du modèle enregistré, les résultats d'évaluation et la dérive des données.</p>
+      <div class="module-bottom"><div class="feature-list"><span>MLflow</span><span>Performance</span><span>Data Drift</span></div><span class="action">Ouvrir le monitoring <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+    </a>
+    <a class="module amber" href="/dataops">
+      <div class="module-top"><div class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-flow"/></svg></div><span class="module-num" aria-hidden="true">04</span><span class="module-go" style="margin-left:12px"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+      <h3>DataOps Monitoring</h3>
+      <p>Surveillez les fenêtres Streaming, les traitements Batch, les latences et les consumers.</p>
+      <div class="module-bottom"><div class="feature-list"><span>Streaming</span><span>Batch</span><span>Heartbeats</span></div><span class="action">Ouvrir le monitoring <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+    </a>
+  </section>
+</main>
+<footer><span><strong>AirQuality</strong> · Plateforme DataOps &amp; MLOps</span><span>Master IA Embarquée</span></footer>
+<script>
+/* Halo qui suit le curseur sur les cartes */
+document.querySelectorAll(".module").forEach(m=>{
+  m.addEventListener("pointermove",e=>{const r=m.getBoundingClientRect();m.style.setProperty("--mx",(e.clientX-r.left)+"px");m.style.setProperty("--my",(e.clientY-r.top)+"px")});
+});
+</script>
+</body>
+</html>

@@ -150,7 +150,7 @@ select,.select-box select{transition:border-color .15s,box-shadow .15s}
 /* Sidebar rétractable (ordinateur) */
 .scrim{display:none}
 @media(max-width:1190px){.shell{grid-template-columns:240px minmax(0,1fr)}}
-@media(min-width:901px){
+@media(min-width:871px){
   .shell.collapsed{grid-template-columns:78px minmax(0,1fr)}
   .shell.collapsed .sidebar{padding-left:12px;padding-right:12px}
   .shell.collapsed .brand{justify-content:center;padding:2px 0 30px}
@@ -162,7 +162,7 @@ select,.select-box select{transition:border-color .15s,box-shadow .15s}
   .shell.collapsed .nav a:hover::after{content:attr(data-tip);position:fixed;left:70px;background:#0F172A;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:550;white-space:nowrap;box-shadow:var(--shadow-lg);animation:rise .2s var(--ease) backwards;pointer-events:none;z-index:50}
 }
 /* Mobile & tablette : menu coulissant */
-@media(max-width:900px){
+@media(max-width:870px){
   .shell,.shell.collapsed{grid-template-columns:minmax(0,1fr)}
   .sidebar{position:fixed;left:0;top:0;height:100vh;width:276px;padding:26px 16px 20px;overflow-y:auto;transform:translateX(-104%);transition:transform .3s var(--ease);z-index:60}
   .shell.open .sidebar{transform:none;box-shadow:var(--shadow-lg)}
@@ -279,6 +279,59 @@ select,.select-box select{transition:border-color .15s,box-shadow .15s}
 @keyframes incident-resolved-enter{0%{box-shadow:0 0 0 3px rgba(13,148,136,.2);transform:translateY(3px)}100%{box-shadow:var(--shadow);transform:none}}
 @media(prefers-reduced-motion:reduce){.map-marker.incident-critical.new-critical::before,.chart-enter,.incident-card.state-changed,.incident-card.state-changed.high,.incident-card.state-changed.resolved{animation:none!important;transform:none}}
 </style>
+<style id="aq-portal-navigation-style">
+.aq-portal-home{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0 0 10px;padding:10px 12px;min-width:0;color:#b9c9e1;background:rgba(255,255,255,.045);border:1px solid rgba(144,178,229,.14);border-radius:10px;text-decoration:none;font-size:12px;font-weight:600;line-height:1.4;transition:color .2s,background .2s}
+.aq-portal-home:hover,.aq-portal-home:focus-visible{color:#fff;background:rgba(84,139,231,.18);outline-color:#90bcff;outline-offset:2px}
+.aq-portal-home svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.aq-portal-home span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell.collapsed .aq-portal-home{justify-content:center;padding:10px 0}
+.shell.collapsed .aq-portal-home span{display:none}
+@media (min-width:871px) and (max-width:1100px){.aq-portal-home{justify-content:center;padding:10px 0}.aq-portal-home span{display:none}}
+@media (prefers-reduced-motion:reduce){.aq-portal-home{transition:none}}
+</style>
+<style id="aq-responsive-sidebar-style">
+/* Même navigation compacte que les autres espaces (tablette), et tiroir sur téléphone. */
+@media (min-width:581px) and (max-width:870px) {
+  .shell,.shell.collapsed{grid-template-columns:76px minmax(0,1fr)}
+  .sidebar{position:sticky;top:0;left:auto;width:76px;height:100vh;height:100dvh;padding:25px 10px 18px;transform:none;z-index:15;overflow-x:hidden;box-shadow:none}
+  .sidebar .brand{justify-content:center;padding:2px 0 28px;gap:0}
+  .sidebar .brand-text,.sidebar .nav-label span,.sidebar .nav a .lbl,.sidebar .nav-count,.sidebar .side-foot small,.sidebar #api-state{display:none}
+  .sidebar .nav-label{height:1px;background:rgba(255,255,255,.08);padding:0;margin:0 6px 13px}
+  .sidebar .nav{display:grid;gap:4px}
+  .sidebar .nav a{justify-content:center;padding:12px;gap:0}
+  .sidebar .nav a.active::before{left:-10px}
+  .sidebar .nav a.active::after{display:none}
+  .sidebar .side-foot{padding:12px 0;display:grid;place-items:center}
+  .sidebar .aq-portal-home{justify-content:center;padding:10px 0;gap:0}
+  .sidebar .aq-portal-home span{display:none}
+  .shell.open .sidebar{position:fixed;top:0;bottom:0;left:0;width:260px;height:100vh;height:100dvh;padding:26px 16px 20px;transform:none;z-index:60;box-shadow:var(--shadow-lg)}
+  .shell.open .sidebar .brand{justify-content:flex-start;padding:2px 10px 30px;gap:12px}
+  .shell.open .sidebar .brand-text,.shell.open .sidebar .nav-label span,.shell.open .sidebar .nav a .lbl,.shell.open .sidebar .side-foot small,.shell.open .sidebar #api-state{display:block}
+  .shell.open .sidebar .nav-count{display:inline-flex}
+  .shell.open .sidebar .nav-label{height:auto;background:none;padding:0 12px 10px;margin:0}
+  .shell.open .sidebar .nav a{justify-content:flex-start;padding:11px 12px;gap:12px}
+  .shell.open .sidebar .nav a.active::before{left:-16px}
+  .shell.open .sidebar .nav a.active::after{display:block}
+  .shell.open .sidebar .side-foot{display:block;padding:14px}
+}
+@media (max-width:870px) {
+  .shell.open .sidebar .aq-portal-home{justify-content:flex-start;padding:10px 12px;gap:10px}
+  .shell.open .sidebar .aq-portal-home span{display:block}
+  .shell:not(.open) .toggle .icon{transform:scaleX(-1)}
+  .shell.open .toggle .icon{transform:none}
+}
+@media (max-width:580px) {
+  .shell,.shell.collapsed{grid-template-columns:minmax(0,1fr)}
+  .sidebar{height:100vh;height:100dvh;width:min(276px,calc(100vw - 32px))}
+}
+@media (min-width:871px) {
+  .shell:not(.collapsed) .sidebar .aq-portal-home{justify-content:flex-start;padding:10px 12px;gap:10px}
+  .shell:not(.collapsed) .sidebar .aq-portal-home span{display:block}
+}
+@media (prefers-reduced-motion:reduce) {
+  .sidebar,.shell{transition:none!important}
+}
+</style>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -312,7 +365,10 @@ select,.select-box select{transition:border-color .15s,box-shadow .15s}
   <aside class="sidebar" id="sidebar">
     <div class="brand"><svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M9 15h15a4 4 0 1 0-4-4M9 21h21a4 4 0 1 1-4 4M9 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="12" r="2.2" fill="#fff" opacity=".9"/></svg><div class="brand-text"><strong>AirQuality</strong><span>Monitoring</span></div></div>
     <div class="nav-label"><span>Surveillance</span></div>
-    <nav class="nav" aria-label="Navigation">
+    <a class="aq-portal-home" id="aq-portal-home" href="/" title="Retour à l'accueil du portail" aria-label="Retour à l'accueil du portail">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Accueil du portail</span>
+</a>
+<nav class="nav" aria-label="Navigation">
       <a href="#overview" class="active" data-tip="Vue d’ensemble"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg><span class="lbl">Vue d’ensemble</span></a>
       <a href="#network" data-tip="Réseau de capteurs"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span class="lbl">Réseau de capteurs</span></a>
       <a href="#evolution" data-tip="Évolution des mesures"><svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span class="lbl">Évolution des mesures</span></a>
@@ -1079,8 +1135,14 @@ setInterval(()=>{if(!model.auto&&model.data&&extra.data)renderNetwork()},5000);
 refresh(true);
 /* ===== Interface : sidebar rétractable, navigation active et animations ===== */
 (()=>{
-  const shell=byId("shell"),toggle=byId("toggle"),mq=matchMedia("(max-width:900px)");
-  const sync=()=>toggle.setAttribute("aria-expanded",String(mq.matches?shell.classList.contains("open"):!shell.classList.contains("collapsed")));
+  const shell=byId("shell"),toggle=byId("toggle"),mq=matchMedia("(max-width:870px)"),phoneMq=matchMedia("(max-width:580px)"),sidebar=byId("sidebar");
+  const sync=()=>{
+    const opened=shell.classList.contains("open");
+    toggle.setAttribute("aria-expanded",String(mq.matches?opened:!shell.classList.contains("collapsed")));
+    // On phones only, a closed off-canvas sidebar must not capture keyboard focus.
+    if(phoneMq.matches&&!opened&&sidebar.contains(document.activeElement))toggle.focus();
+    sidebar.inert=phoneMq.matches&&!opened;
+  };
   try{if(!mq.matches&&localStorage.getItem("aq-mon-collapsed")==="1")shell.classList.add("collapsed")}catch(_){}
   sync();
   toggle.addEventListener("click",()=>{
@@ -1093,7 +1155,13 @@ refresh(true);
   byId("scrim").addEventListener("click",close);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&shell.classList.contains("open"))close()});
   mq.addEventListener("change",close);
+  phoneMq.addEventListener("change",sync);
   const links=[...document.querySelectorAll(".nav a")];
+  for(const a of links){
+    const label=a.getAttribute("data-tip")||a.textContent.trim();
+    a.setAttribute("aria-label",label);
+    a.setAttribute("title",label);
+  }
   let lock=0;
   for(const a of links)a.addEventListener("click",()=>{lock=Date.now()+900;close()});
   /* section visible = lien actif */
