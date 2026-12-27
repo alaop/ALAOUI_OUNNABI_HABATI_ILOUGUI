@@ -1,66 +1,55 @@
+"""Simulation complementaire des capteurs de qualite de l'air."""
 
-import random
-import json
-import time
 from datetime import datetime, timezone
-
-# Configuration des capteurs
-SENSORS = ["CAP_001", "CAP_002", "CAP_003"]
-
-def generate_sensor_data(sensor_id):
-
-    # Génération des mesures normales
-    pm2_5 = round(random.uniform(5, 50), 2)
-    pm10 = round(random.uniform(10, 80), 2)
-    no2 = round(random.uniform(5, 60), 2)
-    o3 = round(random.uniform(10, 100), 2)
-
-    temperature = round(random.uniform(15, 35), 2)
-    humidity = round(random.uniform(30, 85), 2)
-
-    # Simulation occasionnelle d'une anomalie
-    if random.random() < 0.10:
-        pm2_5 = round(random.uniform(120, 200), 2)
-
-    data = {
-        "sensor_id": sensor_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "measurements": {
-            "pm2_5": pm2_5,
-            "pm10": pm10,
-            "no2": no2,
-            "o3": o3,
-            "temperature": temperature,
-            "humidity": humidity
-        },
-        "status": "active"
-    }
-
-    return data
+import random
 
 
-def run_simulator():
-
-    print("===================================")
-    print("   AIR QUALITY IOT SIMULATOR")
-    print("===================================")
-
-    try:
-        while True:
-
-            for sensor in SENSORS:
-
-                data = generate_sensor_data(sensor)
-
-                print(json.dumps(data, indent=2))
-
-                print("-" * 50)
-
-            time.sleep(2)
-
-    except KeyboardInterrupt:
-        print("\nSimulator stopped successfully!")
+SENSOR_IDS = tuple(
+    f"CAP_{index:03d}"
+    for index in range(1, 7)
+)
 
 
-if __name__ == "__main__":
-    run_simulator()
+class SensorSimulator:
+    """Produit des mesures synthetiques sans etiquettes ML."""
+
+    def __init__(self, seed=None):
+        self.random = random.Random(seed)
+
+    def generate(self, sensor_id):
+        if sensor_id not in SENSOR_IDS:
+            raise ValueError("Capteur inconnu.")
+
+        pm2_5 = round(
+            self.random.uniform(5, 60),
+            2,
+        )
+
+        pm10 = round(
+            pm2_5 + self.random.uniform(5, 40),
+            2,
+        )
+
+        return {
+            "sensor_id": sensor_id,
+            "timestamp": datetime.now(
+                timezone.utc
+            ).isoformat(),
+            "measurements": {
+                "pm2_5": pm2_5,
+                "pm10": pm10,
+                "no2": round(
+                self.random.uniform(5, 80), 2
+            ),
+                "o3": round(
+                self.random.uniform(10, 100), 2
+            ),
+                "temperature": round(
+                self.random.uniform(12, 38), 2
+            ),
+                "humidity": round(
+                self.random.uniform(20, 90), 2
+            ),
+            },
+            "status": "active",
+        }

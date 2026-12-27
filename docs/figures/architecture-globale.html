@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F172A">
+<title>AirQuality | Architecture globale</title>
+<style>
+:root{color-scheme:light;--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;--blue:#2563EB;--teal:#0D9488;--ease:cubic-bezier(.2,.7,.2,1);--shadow:0 1px 2px rgba(15,23,42,.05),0 4px 12px -6px rgba(15,23,42,.12);font-family:Inter,Manrope,"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(820px 380px at 90% -80px,rgba(37,99,235,.09),transparent 70%),radial-gradient(680px 340px at 4% -60px,rgba(13,148,136,.08),transparent 70%)}
+a{color:inherit;text-decoration:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sprites{position:absolute;width:0;height:0;overflow:hidden}
+
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadedown{from{opacity:0;transform:translateY(-10px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes packet{to{stroke-dashoffset:-160}}
+@keyframes march{to{stroke-dashoffset:-16}}
+@keyframes sweep{0%{left:-160px}35%,100%{left:112%}}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.9);opacity:0}}
+
+/* Barre */
+.top{position:sticky;top:0;z-index:30;height:68px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;animation:fadedown .5s var(--ease) backwards}
+.top-inner{width:min(1400px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:38px;height:38px;filter:drop-shadow(0 6px 14px rgba(37,99,235,.38))}
+.brand-copy{display:grid;line-height:1.2}.brand-copy strong{font-size:18px;letter-spacing:-.5px}.brand-copy small{font-size:11px;color:var(--muted);font-weight:550;margin-top:2px;letter-spacing:.3px}
+.back{display:flex;align-items:center;gap:8px;font-weight:650;font-size:13px;color:#475569;border:1px solid var(--line);border-radius:99px;padding:8px 15px;background:#fff;box-shadow:var(--shadow);transition:all .2s var(--ease)}
+.back:hover{background:#eff4ff;color:var(--blue);border-color:#b9c9fa;transform:translateY(-1px)}
+.back .icon{width:16px;height:16px}
+
+main{width:min(1400px,calc(100% - 48px));margin:28px auto 0}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:30px 36px;color:#fff;background:linear-gradient(115deg,#0F172A 0%,#16305f 58%,#0d5d62 100%);box-shadow:0 22px 46px -24px rgba(15,23,42,.6),inset 0 0 0 1px rgba(255,255,255,.06);animation:rise .65s var(--ease) backwards}
+.hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,rgba(185,218,255,.06) 0 1px,transparent 1px 30px),repeating-linear-gradient(0deg,rgba(185,218,255,.06) 0 1px,transparent 1px 30px);-webkit-mask-image:linear-gradient(90deg,transparent 18%,#000);mask-image:linear-gradient(90deg,transparent 18%,#000)}
+.hero::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:150px;left:-170px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);animation:sweep 8s ease-in-out infinite 1.6s}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;color:#cfe9ef;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:5px 12px;border-radius:99px;margin-bottom:14px}
+.eyebrow i{position:relative;width:8px;height:8px;border-radius:50%;background:#2dd4bf}.eyebrow i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid #2dd4bf;animation:ping 2.4s ease-out infinite}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,3.4vw,38px);letter-spacing:-1.3px;line-height:1.15;font-weight:760}
+.hero h1 span{background:linear-gradient(100deg,#83dcf2,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;font-size:14.5px;color:#c4d6e9;max-width:640px;line-height:1.6}
+
+/* Schéma */
+.scroller{overflow-x:auto;margin-top:26px;padding-bottom:10px}
+.diagram{position:relative;min-width:1240px;padding:20px 64px 6px}
+.lane{--c:#2563EB;--t:#eef4ff;--b:#cfe0ff;position:relative;border-radius:24px;padding:40px 28px 30px;margin-bottom:62px;background:radial-gradient(circle,color-mix(in srgb,var(--c) 15%,transparent) 1px,transparent 1.4px) 0 0/18px 18px,linear-gradient(180deg,var(--t),color-mix(in srgb,var(--t) 40%,#fff));border:1px solid var(--b);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:90px;row-gap:56px;animation:rise .7s var(--ease) backwards}
+.lane.l1{animation-delay:.15s}.lane.l2{--c:#0D9488;--t:#e9faf6;--b:#bfe9e1;animation-delay:.3s}.lane.l3{--c:#7959d0;--t:#f3effd;--b:#dcd0f7;animation-delay:.45s}.lane.l4{--c:#0284c7;--t:#ecf7fd;--b:#c3e4f5;margin-bottom:0;animation-delay:.6s}
+.tag{position:absolute;top:-15px;right:28px;display:inline-flex;align-items:center;gap:9px;padding:6px 15px 6px 8px;border-radius:99px;background:#fff;border:1px solid var(--b);color:var(--c);font-size:13px;font-weight:700;letter-spacing:-.1px;box-shadow:var(--shadow)}
+.tag b{display:grid;place-items:center;width:24px;height:24px;border-radius:99px;background:var(--c);color:#fff;font-size:11px;font-weight:700}
+
+.node{--nc:var(--c);position:relative;z-index:2;display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s,opacity .25s;animation:rise .6s var(--ease) backwards;cursor:default}
+.node:hover{transform:translateY(-3px);box-shadow:0 14px 26px -12px rgba(15,23,42,.3);border-color:color-mix(in srgb,var(--nc) 55%,#fff)}
+.node .ni{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--nc);background:color-mix(in srgb,var(--nc) 11%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nc) 16%,#fff);transition:transform .3s var(--ease)}
+.node:hover .ni{transform:scale(1.08) rotate(-4deg)}
+.node strong{display:block;font-size:13px;letter-spacing:-.15px;line-height:1.3}
+.node small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+.node.amber{--nc:#d38a32;background:linear-gradient(180deg,#fffaf1,#fff);border-color:#f3d9b0}
+.node.sky{--nc:#0284c7;border:1.5px solid #7cc8ee;background:linear-gradient(180deg,#e7f6fe,#fff)}
+.node.navy{--nc:#fff;background:linear-gradient(115deg,#0F172A,#16305f 70%,#0d5d62);border-color:#0F172A;color:#fff;justify-content:center;text-align:center}
+.node.navy .ni{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.node.navy small{color:#bcd0e8}
+.node.mod{border-width:1.5px}.node.mod.blue{--nc:#2563EB;border-color:#9cbbf7}.node.mod.teal{--nc:#0D9488;border-color:#8edbd0}.node.mod.purple{--nc:#7959d0;border-color:#c2b1ee}.node.mod.orange{--nc:#d38a32;border-color:#efc88f}
+.node.mod:hover{background:color-mix(in srgb,var(--nc) 5%,#fff)}
+.diagram.focus .node:not(.hl){opacity:.4}
+.diagram.focus .lane{transition:opacity .25s}
+
+/* Connexions */
+svg.edges{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.edge{transition:opacity .25s}
+.edge .base{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.edge .pk{fill:none;stroke-linecap:round;stroke-dasharray:10 150;animation:packet 3.2s linear infinite;opacity:.55}
+.edge.dashed .base{stroke-dasharray:7 6;animation:march 1s linear infinite}
+.edge.dotted .base{stroke-dasharray:2 7;stroke-width:2.4}
+.edge.dashed .pk,.edge.dotted .pk{display:none}
+.intro .edge .base:not(.noanim){animation-name:draw;animation-duration:.9s;animation-fill-mode:backwards;animation-timing-function:var(--ease)}
+.intro .edge.dashed .base,.intro .edge.dotted .base{animation:fade .9s backwards,march 1s linear infinite}
+.intro .edge .pk{animation:fade 1.2s backwards,packet 3.2s linear infinite}
+.diagram.focus .edge:not(.hl){opacity:.08}
+.diagram.focus .elabel:not(.hl){opacity:.1}
+.elabel{position:absolute;z-index:3;transform:translate(-50%,-50%);font-size:10.5px;font-weight:600;color:#55657d;background:rgba(255,255,255,.96);border:1px solid var(--line);padding:2px 8px;border-radius:99px;white-space:nowrap;transition:opacity .25s;animation:fade .8s 1s backwards}
+.elabel.vert{writing-mode:vertical-rl;transform:translate(-50%,-50%) rotate(180deg);padding:8px 3px}
+
+/* Légende */
+.legend{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:center;margin:26px auto 8px;padding:12px 20px;width:max-content;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:99px;box-shadow:var(--shadow);font-size:12px;color:#55657d;font-weight:550;animation:rise .6s var(--ease) backwards .9s}
+.legend span{display:flex;align-items:center;gap:9px}
+.legend svg{width:34px;height:8px}
+.hint{text-align:center;color:#8a99ae;font-size:12px;margin:10px 0 0}
+footer{width:min(1280px,calc(100% - 48px));margin:22px auto 0;padding:18px 0 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:#7a8aa0;font-size:12.5px}
+footer strong{color:#475569;font-weight:650}
+
+@media(max-width:700px){.top-inner,main,footer{width:calc(100% - 28px)}.hero{padding:24px 22px;border-radius:18px}.back span{display:none}.back{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="i-model" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1.3"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+<symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v5a2 2 0 0 0 2 2H14M14 6.5h3.5V14M14 3l3.5 3.5L14 10"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h13a3 3 0 1 0-3-3M2 12h18a2.5 2.5 0 1 1-2.5 2.5M5 16h8a3 3 0 1 1-3 3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8m-8 4h6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 4 3 6-8"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+<symbol id="i-api" viewBox="0 0 24 24"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/></symbol>
+<symbol id="i-pkg" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8M7.5 5.5l9 5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-json" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13c-1 0-1 1-1 2s-.5 1.5-1 1.5M15 13c1 0 1 1 1 2s.5 1.5 1 1.5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#bg)"/><path d="M9 15h15a4 4 0 1 0-4-4M9 21h21a4 4 0 1 1-4 4M9 27h9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="31" cy="12" r="2.2" fill="#fff" opacity=".9"/></svg>
+      <div class="brand-copy"><strong>AirQuality</strong><small>DataMLOps</small></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow"><i></i>Architecture</span>
+    <h1>AirQuality · <span>Architecture globale</span></h1>
+    <p>Flux DataMLOps et intégration du portail : de l’ingestion des mesures IoT jusqu’aux quatre modules de consultation.</p>
+  </section>
+
+  <div class="scroller">
+  <div class="diagram" id="dg">
+    <svg class="edges" id="edges" aria-hidden="true"></svg>
+
+    <!-- 01 -->
+    <section class="lane l1" id="lane1" aria-label="Ingestion et ETL streaming">
+      <span class="tag"><b>01</b>Ingestion et ETL streaming</span>
+      <div class="node" id="sim" style="grid-column:1;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-radio"/></svg></span><div><strong>Simulateur IoT</strong><small>Mesures synthétiques</small></div></div>
+      <div class="node" id="kraw" style="grid-column:2;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-bolt"/></svg></span><div><strong>Kafka</strong><small>raw_data</small></div></div>
+      <div class="node" id="etl" style="grid-column:3;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-filter"/></svg></span><div><strong>Consumer / ETL</strong><small>Validation, règles, métriques</small></div></div>
+      <div class="node" id="kproc" style="grid-column:4;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-bolt"/></svg></span><div><strong>Kafka</strong><small>processed_data · anomalies</small></div></div>
+      <div class="node" id="pg" style="grid-column:3;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-db"/></svg></span><div><strong>PostgreSQL</strong><small>air_quality · base opérationnelle</small></div></div>
+    </section>
+
+    <!-- 02 -->
+    <section class="lane l2" id="lane2" aria-label="DataOps">
+      <span class="tag"><b>02</b>DataOps</span>
+      <div class="node" id="air2" style="grid-column:1;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-gear"/></svg></span><div><strong>Airflow</strong><small>DAG quotidien DataOps</small></div></div>
+      <div class="node" id="agg" style="grid-column:2;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-layers"/></svg></span><div><strong>Agrégation Batch</strong><small>daily_batch</small></div></div>
+    </section>
+
+    <!-- 03 -->
+    <section class="lane l3" id="lane3" aria-label="Machine Learning et MLOps">
+      <span class="tag"><b>03</b>Machine Learning et MLOps</span>
+      <div class="node" id="air3" style="grid-column:1;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-gear"/></svg></span><div><strong>Airflow</strong><small>DAG MLOps</small></div></div>
+      <div class="node" id="extr" style="grid-column:2;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-search"/></svg></span><div><strong>Extraction et préparation</strong><small>Mesures + vérité terrain</small></div></div>
+      <div class="node" id="train" style="grid-column:3 / span 2;grid-row:1"><span class="ni"><svg class="icon"><use href="#i-model"/></svg></span><div><strong>Entraînement et évaluation</strong><small>Sélection du modèle</small></div></div>
+      <div class="node" id="pred" style="grid-column:1;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-api"/></svg></span><div><strong>FastAPI · Prédiction</strong><small>/health · /predict</small></div></div>
+      <div class="node" id="reg" style="grid-column:2;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-box"/></svg></span><div><strong>Model Registry</strong><small>Modèle sélectionné / version 1</small></div></div>
+      <div class="node" id="mlf" style="grid-column:3 / span 2;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-chart"/></svg></span><div><strong>MLflow Tracking</strong><small>Runs, métriques, artefacts</small></div></div>
+    </section>
+
+    <!-- 04 -->
+    <section class="lane l4" id="lane4" aria-label="Catalogue et Monitoring">
+      <span class="tag"><b>04</b>Catalogue et Monitoring</span>
+      <div class="node amber" id="deliv" style="grid-column:2 / span 2;grid-row:1;justify-content:center;text-align:center"><span class="ni"><svg class="icon"><use href="#i-pkg"/></svg></span><div><strong>Livraison v0.3.0-mlops</strong><small>Ressources restaurées hors Git</small></div></div>
+      <div class="node" id="pgh" style="grid-column:1;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-db"/></svg></span><div><strong>PostgreSQL</strong><small>air_quality_phase4 · historique</small></div></div>
+      <div class="node" id="mlr" style="grid-column:3;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-chart"/></svg></span><div><strong>MLflow restauré</strong><small>Runs et registre · :15001</small></div></div>
+      <div class="node" id="ds" style="grid-column:4;grid-row:2"><span class="ni"><svg class="icon"><use href="#i-layers"/></svg></span><div><strong>Dataset historique</strong><small>Référence Train · 13 386 obs.</small></div></div>
+      <div class="node" id="coll" style="grid-column:1;grid-row:3"><span class="ni"><svg class="icon"><use href="#i-search"/></svg></span><div><strong>Collecteurs du catalogue</strong><small>Métadonnées · Lineage · Qualité</small></div></div>
+      <div class="node" id="snap" style="grid-column:2;grid-row:3"><span class="ni"><svg class="icon"><use href="#i-json"/></svg></span><div><strong>Instantanés JSON</strong><small>3 fichiers générés</small></div></div>
+      <div class="node sky" id="portal" style="grid-column:1 / span 4;grid-row:4;justify-content:center;text-align:center"><span class="ni"><svg class="icon"><use href="#i-api"/></svg></span><div><strong>FastAPI · Portail et API de monitoring</strong><small>:8502 · lecture seule des sources</small></div></div>
+      <div class="node navy" id="hub" style="grid-column:2 / span 2;grid-row:5"><span class="ni"><svg class="icon"><use href="#i-wind"/></svg></span><div><strong>Portail AirQuality</strong><small>Navigation vers quatre modules</small></div></div>
+      <a class="node mod blue" id="m1" href="/catalog/" style="grid-column:1;grid-row:6;color:inherit"><span class="ni"><svg class="icon"><use href="#i-db"/></svg></span><div><strong>Data Catalog</strong><small>/catalog/</small></div></a>
+      <a class="node mod teal" id="m2" href="/air-quality" style="grid-column:2;grid-row:6;color:inherit"><span class="ni"><svg class="icon"><use href="#i-wind"/></svg></span><div><strong>Air Quality</strong><small>/air-quality</small></div></a>
+      <a class="node mod purple" id="m3" href="/ml-monitoring" style="grid-column:3;grid-row:6;color:inherit"><span class="ni"><svg class="icon"><use href="#i-model"/></svg></span><div><strong>ML Monitoring</strong><small>/ml-monitoring</small></div></a>
+      <a class="node mod orange" id="m4" href="/dataops" style="grid-column:4;grid-row:6;color:inherit"><span class="ni"><svg class="icon"><use href="#i-flow"/></svg></span><div><strong>DataOps Monitoring</strong><small>/dataops</small></div></a>
+    </section>
+  </div>
+  </div>
+
+  <div class="legend" aria-label="Légende">
+    <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#64748B" stroke-width="2" stroke-linecap="round"/></svg>Flux de données</span>
+    <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#0D9488" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/></svg>Orchestration</span>
+    <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#7959d0" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/></svg>Déclenchement conditionnel</span>
+    <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#c2610c" stroke-width="2.4" stroke-dasharray="2 6" stroke-linecap="round"/></svg>Livraison figée</span>
+    <span><svg viewBox="0 0 34 8"><line x1="0" y1="4" x2="34" y2="4" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/></svg>Lecture par le portail</span>
+  </div>
+  <p class="hint">Survolez un composant pour mettre en évidence ses connexions.</p>
+</main>
+<footer><span><strong>AirQuality</strong> · Plateforme DataOps &amp; MLOps</span><span>Architecture globale</span></footer>
+
+<script>
+(()=>{
+  const D=document.getElementById("dg"),svg=document.getElementById("edges"),NS="http://www.w3.org/2000/svg";
+  const COL={data:"#64748B",teal:"#0D9488",purple:"#7959d0",amber:"#c2610c",sky:"#0284c7"};
+  /* m: v (bas → haut), h (côté), rl / rr (rail gauche / droit) */
+  const E=[
+    {f:"sim",t:"kraw",m:"h"},{f:"kraw",t:"etl",m:"h"},{f:"etl",t:"kproc",m:"h"},{f:"etl",t:"pg",m:"v"},
+    {f:"pg",t:"agg",m:"v",c:"teal",fx:.3,tx:.5,gap:["lane1","lane2",-10],both:true,label:"mesures / agrégats et métriques"},
+    {f:"air2",t:"agg",m:"h",c:"teal",dash:1,label:"orchestre"},
+    {f:"air2",t:"air3",m:"v",c:"purple",dash:1,label:"déclenchement conditionnel"},
+    {f:"air3",t:"extr",m:"h",c:"purple",dash:1,label:"orchestre"},
+    {f:"pg",t:"extr",m:"v",fx:.7,tx:.5,gap:["lane2","lane3",-10],label:"campagne étiquetée"},
+    {f:"extr",t:"train",m:"h"},{f:"train",t:"mlf",m:"v",fx:.5,tx:.5},
+    {f:"mlf",t:"reg",m:"h",c:"purple",label:"promotion contrôlée",w:2},
+    {f:"reg",t:"pred",m:"h",label:"modèle approuvé"},
+    {f:"reg",t:"deliv",m:"v",c:"amber",dot:1,fx:.5,tx:.25,label:"livraison figée",w:2},
+    {f:"deliv",t:"pgh",m:"v",fx:.2,tx:.5},{f:"deliv",t:"mlr",m:"v",fx:.7,tx:.5},{f:"deliv",t:"ds",m:"v",fx:.9,tx:.5},
+    {f:"pgh",t:"coll",m:"v"},{f:"coll",t:"snap",m:"h"},
+    {f:"pgh",t:"portal",m:"rl",label:"Batch historique",vert:1},
+    {f:"snap",t:"portal",m:"v",tx:.3,label:"catalogue"},
+    {f:"mlr",t:"portal",m:"v",tx:.5,label:"évaluation"},
+    {f:"ds",t:"portal",m:"v",tx:.72,label:"référence KS"},
+    {f:"pg",t:"portal",m:"rr",c:"sky",w:2.6,label:"mesures et métriques opérationnelles",vert:1},
+    {f:"portal",t:"hub",m:"v",c:"sky",w:2.6},
+    {f:"hub",t:"m1",m:"v",fx:.2,tx:.5},{f:"hub",t:"m2",m:"v",fx:.4,tx:.5},{f:"hub",t:"m3",m:"v",fx:.6,tx:.5},{f:"hub",t:"m4",m:"v",fx:.8,tx:.5}
+  ];
+  const $=id=>document.getElementById(id);
+  /* positions sans transformations (les animations d'entrée n'influencent pas le tracé) */
+  const rect=id=>{const n=$(id);let x=0,y=0,o=n;while(o&&o!==D){x+=o.offsetLeft;y+=o.offsetTop;o=o.offsetParent}const w=n.offsetWidth,h=n.offsetHeight;return{x,y,w,h,l:x,r:x+w,t:y,b:y+h}};
+  function rounded(p,rad){
+    const q=[p[0]];for(let i=1;i<p.length;i++){const a=q[q.length-1],b=p[i];if(Math.abs(a.x-b.x)>.5||Math.abs(a.y-b.y)>.5)q.push(b)}
+    let d=`M${q[0].x},${q[0].y}`;
+    for(let i=1;i<q.length-1;i++){
+      const a=q[i-1],b=q[i],c=q[i+1];
+      const l1=Math.hypot(b.x-a.x,b.y-a.y),l2=Math.hypot(c.x-b.x,c.y-b.y),r=Math.min(rad,l1/2,l2/2);
+      const p1={x:b.x-(b.x-a.x)/l1*r,y:b.y-(b.y-a.y)/l1*r},p2={x:b.x+(c.x-b.x)/l2*r,y:b.y+(c.y-b.y)/l2*r};
+      d+=` L${p1.x},${p1.y} Q${b.x},${b.y} ${p2.x},${p2.y}`;
+    }
+    return d+` L${q[q.length-1].x},${q[q.length-1].y}`;
+  }
+  function points(e){
+    const A=rect(e.f),B=rect(e.t),W=D.getBoundingClientRect().width;
+    if(e.m==="v"){
+      const ax=A.x+A.w*(e.fx??.5),bx=B.x+B.w*(e.tx??.5),ay=A.b,by=B.t;
+      if(Math.abs(ax-bx)<2)return[{x:ax,y:ay},{x:ax,y:by}];
+      const my=e.gap?(rect(e.gap[0]).b+rect(e.gap[1]).t)/2+e.gap[2]:(ay+by)/2;
+      return[{x:ax,y:ay},{x:ax,y:my},{x:bx,y:my},{x:bx,y:by}];
+    }
+    if(e.m==="h"){
+      const ay=A.y+A.h/2,by=B.y+B.h/2,right=B.x>A.x;
+      const s={x:right?A.r:A.l,y:ay},t={x:right?B.l:B.r,y:by};
+      if(Math.abs(ay-by)<2)return[s,t];
+      const mx=(s.x+t.x)/2;return[s,{x:mx,y:ay},{x:mx,y:by},t];
+    }
+    const ay=A.y+A.h/2,by=B.y+B.h/2;
+    if(e.m==="rl"){const rx=30;return[{x:A.l,y:ay},{x:rx,y:ay},{x:rx,y:by},{x:B.l,y:by}]}
+    const rx=W-30;return[{x:A.r,y:ay},{x:rx,y:ay},{x:rx,y:by},{x:B.r,y:by}];
+  }
+  function mk(tag,at){const n=document.createElementNS(NS,tag);for(const k in at)n.setAttribute(k,at[k]);return n}
+  let first=true;
+  function draw(){
+    const W=D.clientWidth,H=D.clientHeight;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.replaceChildren();
+    D.querySelectorAll(".elabel").forEach(x=>x.remove());
+    const defs=mk("defs",{});svg.append(defs);
+    const made={};
+    const marker=(c,start)=>{const id=`ar-${c}-${start?"s":"e"}`;if(!made[id]){made[id]=1;const m=mk("marker",{id,viewBox:"0 0 10 10",refX:start?2:8,refY:5,markerWidth:7,markerHeight:7,orient:start?"auto-start-reverse":"auto",markerUnits:"userSpaceOnUse"});m.setAttribute("markerWidth","11");m.setAttribute("markerHeight","11");m.append(mk("path",{d:"M1 1.5 8.5 5 1 8.5z",fill:COL[c]}));defs.append(m)}return id};
+    E.forEach((e,i)=>{
+      const col=e.c||"data",pts=points(e),d=rounded(pts,12);
+      const g=mk("g",{class:"edge"+(e.dash?" dashed":"")+(e.dot?" dotted":""),"data-f":e.f,"data-t":e.t});
+      const base=mk("path",{class:"base",d,stroke:COL[col],"stroke-width":e.w||1.7});
+      if(!e.dash&&!e.dot){base.setAttribute("pathLength","1");base.style.strokeDasharray="1"}
+      base.style.animationDelay=(.55+i*.035)+"s";
+      base.setAttribute("marker-end",`url(#${marker(col,false)})`);
+      if(e.both)base.setAttribute("marker-start",`url(#${marker(col,true)})`);
+      g.append(base);
+      if(!e.dash&&!e.dot){const pk=mk("path",{class:"pk",d,stroke:COL[col],"stroke-width":(e.w||1.7)+1.8,pathLength:160});pk.style.animationDelay=(-(i*.43%3.2)).toFixed(2)+"s";g.append(pk)}
+      svg.append(g);
+      if(e.label){
+        let best=0,bi=0;for(let k=0;k<pts.length-1;k++){const l=Math.hypot(pts[k+1].x-pts[k].x,pts[k+1].y-pts[k].y);if(l>best){best=l;bi=k}}
+        const a=pts[bi],b=pts[bi+1],lab=document.createElement("span");
+        lab.className="elabel"+(e.vert?" vert":"");lab.textContent=e.label;lab.dataset.f=e.f;lab.dataset.t=e.t;
+        lab.style.left=((a.x+b.x)/2)+"px";lab.style.top=((a.y+b.y)/2)+"px";
+        if(!e.vert&&a.y===b.y===false&&Math.abs(a.x-b.x)<2){lab.style.left=(a.x)+"px"}
+        D.append(lab);
+      }
+    });
+    if(first){svg.classList.add("intro");D.classList.add("intro");first=false;setTimeout(()=>D.classList.remove("intro"),2600)}
+  }
+  /* mise en évidence au survol */
+  function focus(id){
+    D.classList.add("focus");
+    const hit=new Set([id]);
+    D.querySelectorAll(".edge,.elabel").forEach(x=>{
+      const f=x.dataset.f,t=x.dataset.t,on=(f===id||t===id);x.classList.toggle("hl",on);if(on){hit.add(f);hit.add(t)}
+    });
+    D.querySelectorAll(".node").forEach(n=>n.classList.toggle("hl",hit.has(n.id)));
+  }
+  function unfocus(){D.classList.remove("focus");D.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"))}
+  D.querySelectorAll(".node").forEach((n,i)=>{
+    n.style.animationDelay=(.25+i*.035)+"s";
+    n.addEventListener("pointerenter",()=>focus(n.id));n.addEventListener("pointerleave",unfocus);
+    n.addEventListener("focus",()=>focus(n.id));n.addEventListener("blur",unfocus);
+  });
+  const go=()=>requestAnimationFrame(draw);
+  /* dessine une fois les animations d'entrée des cartes terminées (positions stables) */
+  setTimeout(go,60);
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(!first)go()}).observe(D);else addEventListener("resize",go);
+  document.fonts&&document.fonts.ready.then(()=>{if(!first)go()});
+})();
+</script>
+</body>
+</html>

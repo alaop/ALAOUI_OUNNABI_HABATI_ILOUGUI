@@ -1,12 +1,13 @@
 """
-Simulateur de capteurs IoT de qualité de l'air (Phase 1 - AQ-4).
+Simulateur de capteurs IoT de qualité de l'air (Phase 1 - KAN-10, KAN-11).
 
 - Lit la liste des capteurs dans la table PostgreSQL `sensors`
 - Envoie une mesure par capteur toutes les --interval secondes dans le topic Kafka `raw_data`
 - Injecte des anomalies et les enregistre dans `ground_truth_anomalies` (labels pour le ML)
 
 Usage :
-    python simulator/producer.py --interval 2 --rate 0.03
+    python simulator/producer.py --interval 2 --rate 0.03          # temps réel
+    python simulator/producer.py --backfill-days 30 --step-minutes 5  # 30 jours d'historique
 """
 import argparse
 import json
@@ -15,7 +16,7 @@ import math
 import os
 import random
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import psycopg2
@@ -143,12 +144,70 @@ def delivery_report(err, msg):
         log.error("Échec de livraison vers Kafka : %s", err)
 
 
+# ---------- Un cycle de mesures ----------
+def send(producer, sid, message):
+    try:
+        producer.produce(TOPIC, key=sid, value=json.dumps(message), callback=delivery_report)
+    except BufferError:                  # file d'envoi pleine (backfill) : on vide puis on réessaie
+        producer.poll(1)
+        producer.produce(TOPIC, key=sid, value=json.dumps(message), callback=delivery_report)
+
+
+def simulate_cycle(sensors, state, ts, rate, conn, producer):
+    """Génère une mesure par capteur pour l'instant ts. Retourne (nb messages envoyés, anomalies injectées)."""
+    sent, events = 0, []
+    for s in sensors:
+        sid, st = s["sensor_id"], state[s["sensor_id"]]
+
+        if st["silent"] > 0:          # capteur en panne silencieuse
+            st["silent"] -= 1
+            continue
+
+        m = normal_measurement(s["zone_type"], ts)
+        kind = metric = None
+
+        if st["stuck"] > 0:           # capteur bloqué : on répète les mêmes valeurs
+            m = dict(st["stuck_values"])
+            st["stuck"] -= 1
+            kind = "capteur_bloque"
+        elif random.random() < rate:
+            kind = random.choice(ANOMALY_TYPES)
+            m, metric = apply_anomaly(kind, m, st)
+
+        if kind:
+            save_ground_truth(conn, sid, ts, kind, metric)
+            events.append(f"{kind}({sid})")
+
+        if m is None:                 # début de silence : rien à envoyer
+            continue
+
+        send(producer, sid, {
+            "sensor_id": sid,
+            "timestamp": ts.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+            "location": {"lat": s["lat"], "lon": s["lon"]},
+            "measurements": m,
+            "status": "active",
+        })
+        sent += 1
+    return sent, events
+
+
+def now_ms() -> datetime:
+    """Heure UTC arrondie à la milliseconde (même valeur dans le message et dans la vérité terrain)."""
+    now = datetime.now(timezone.utc)
+    return now.replace(microsecond=now.microsecond // 1000 * 1000)
+
+
 # ---------- Boucle principale ----------
 def main():
     parser = argparse.ArgumentParser(description="Simulateur de capteurs IoT")
     parser.add_argument("--interval", type=float, default=2.0, help="secondes entre deux cycles")
     parser.add_argument("--rate", type=float, default=0.03, help="probabilité d'anomalie par mesure")
     parser.add_argument("--duration", type=int, default=0, help="durée en secondes (0 = infini)")
+    parser.add_argument("--backfill-days", type=int, default=0,
+                        help="génère N jours d'historique (timestamps passés) puis s'arrête")
+    parser.add_argument("--step-minutes", type=float, default=5.0,
+                        help="pas entre deux mesures en mode backfill")
     args = parser.parse_args()
 
     conn = connect_pg()
@@ -156,63 +215,50 @@ def main():
     if not sensors:
         raise SystemExit("Aucun capteur dans la table sensors.")
 
-    producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP, "client.id": "iot-simulator", "linger.ms": 50})
+    producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP, "client.id": "iot-simulator",
+                         "linger.ms": 50, "queue.buffering.max.messages": 200000})
     state = {s["sensor_id"]: {"stuck": 0, "stuck_values": None, "silent": 0} for s in sensors}
+    total = 0
 
-    log.info("Simulateur démarré : %d capteurs, intervalle %.1fs, taux d'anomalie %.0f%%",
-             len(sensors), args.interval, args.rate * 100)
-
-    start, cycle, total = time.time(), 0, 0
     try:
-        while args.duration == 0 or time.time() - start < args.duration:
-            cycle += 1
-            now = datetime.now(timezone.utc)
-            events = []
-
-            for s in sensors:
-                sid, st = s["sensor_id"], state[s["sensor_id"]]
-
-                if st["silent"] > 0:          # capteur en panne silencieuse
-                    st["silent"] -= 1
-                    continue
-
-                m = normal_measurement(s["zone_type"], now)
-                kind = metric = None
-
-                if st["stuck"] > 0:           # capteur bloqué : on répète les mêmes valeurs
-                    m = dict(st["stuck_values"])
-                    st["stuck"] -= 1
-                    kind = "capteur_bloque"
-                elif random.random() < args.rate:
-                    kind = random.choice(ANOMALY_TYPES)
-                    m, metric = apply_anomaly(kind, m, st)
-
-                if kind:
-                    save_ground_truth(conn, sid, now, kind, metric)
-                    events.append(f"{kind}({sid})")
-
-                if m is None:                 # début de silence : rien à envoyer
-                    continue
-
-                message = {
-                    "sensor_id": sid,
-                    "timestamp": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-                    "location": {"lat": s["lat"], "lon": s["lon"]},
-                    "measurements": m,
-                    "status": "active",
-                }
-                producer.produce(TOPIC, key=sid, value=json.dumps(message), callback=delivery_report)
-                total += 1
-
-            producer.poll(0)
-            log.info("Cycle %d : %d messages envoyés%s", cycle, total,
-                     f" | anomalies : {', '.join(events)}" if events else "")
-            time.sleep(args.interval)
+        if args.backfill_days > 0:
+            # ----- Mode historique (KAN-11) -----
+            end = now_ms()
+            step = timedelta(minutes=args.step_minutes)
+            ts = end - timedelta(days=args.backfill_days)
+            nb_cycles = int((end - ts) / step)
+            log.info("Backfill : %d jours, une mesure toutes les %.0f min (%d cycles x %d capteurs)",
+                     args.backfill_days, args.step_minutes, nb_cycles, len(sensors))
+            cycle, nb_anomalies, current_day = 0, 0, None
+            while ts < end:
+                sent, events = simulate_cycle(sensors, state, ts, args.rate, conn, producer)
+                total += sent
+                nb_anomalies += len(events)
+                cycle += 1
+                producer.poll(0)
+                if ts.date() != current_day:
+                    current_day = ts.date()
+                    log.info("Backfill %s : %d messages envoyés, %d anomalies injectées", current_day, total, nb_anomalies)
+                ts += step
+            log.info("Backfill terminé : %d messages, %d anomalies injectées", total, nb_anomalies)
+        else:
+            # ----- Mode temps réel -----
+            log.info("Simulateur démarré : %d capteurs, intervalle %.1fs, taux d'anomalie %.0f%%",
+                     len(sensors), args.interval, args.rate * 100)
+            start, cycle = time.time(), 0
+            while args.duration == 0 or time.time() - start < args.duration:
+                cycle += 1
+                sent, events = simulate_cycle(sensors, state, now_ms(), args.rate, conn, producer)
+                total += sent
+                producer.poll(0)
+                log.info("Cycle %d : %d messages envoyés%s", cycle, total,
+                         f" | anomalies : {', '.join(events)}" if events else "")
+                time.sleep(args.interval)
 
     except KeyboardInterrupt:
         log.info("Arrêt demandé (Ctrl+C)")
     finally:
-        producer.flush(10)
+        producer.flush(30)
         conn.close()
         log.info("Simulateur arrêté. Total : %d messages.", total)
 

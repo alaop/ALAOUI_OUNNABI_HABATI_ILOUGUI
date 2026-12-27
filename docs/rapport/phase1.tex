@@ -1,0 +1,134 @@
+% =====================================================================
+% Phase 1 : Ingestion et ETL streaming  (responsable : El Mehdi Ounnabi)
+% A inclure dans le rapport principal avec \input{phase1}
+% =====================================================================
+\section{Phase 1 : Ingestion et ETL streaming}
+\label{sec:phase1}
+
+\subsection{Objectifs}
+La première phase met en place le flux de données de la plateforme : des capteurs IoT simulés publient leurs
+mesures dans Kafka, un consumer les nettoie, les valide, calcule des métriques et détecte des anomalies, puis les
+stocke dans PostgreSQL. Cette phase fournit les données et les tables utilisées par l'orchestration (phase~2),
+le Machine Learning (phase~3) et le catalogue et les tableaux de bord (phase~4).
+
+\subsection{Architecture}
+Le flux suit le chemin suivant :
+\begin{enumerate}
+  \item le simulateur (\texttt{simulator/producer.py}) génère une mesure par capteur et la publie dans le topic
+        \texttt{raw\_data} ;
+  \item le consumer (\texttt{streaming/consumer.py}) lit \texttt{raw\_data} par lots, valide chaque mesure, calcule
+        les moyennes glissantes sur une heure et applique les règles d'anomalies ;
+  \item les résultats sont écrits dans PostgreSQL et republiés dans les topics \texttt{processed\_data} et
+        \texttt{anomalies} ;
+  \item un batch quotidien (\texttt{streaming/daily\_batch.py}) agrège chaque journée dans
+        \texttt{daily\_aggregates}.
+\end{enumerate}
+
+L'infrastructure est décrite dans un fichier \texttt{docker-compose.yml} : Kafka~3.9 en mode KRaft (sans
+Zookeeper), Kafka UI et PostgreSQL~16. Les trois topics ont trois partitions et la clé des messages est
+l'identifiant du capteur, ce qui conserve l'ordre des mesures de chaque capteur.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Table} & \textbf{Écrite par} & \textbf{Utilisée par} \\ \hline
+\texttt{sensors} & script d'initialisation & phases 3 et 4 \\ \hline
+\texttt{raw\_measurements} & consumer & lignée (phase 4) \\ \hline
+\texttt{processed\_measurements} & consumer & entraînement (phase 3), tableaux de bord \\ \hline
+\texttt{anomalies} & consumer & tableaux de bord \\ \hline
+\texttt{ground\_truth\_anomalies} & simulateur & labels (phase 3), évaluation \\ \hline
+\texttt{daily\_aggregates} & batch quotidien & DAG Airflow, tableaux de bord \\ \hline
+\texttt{stream\_progress} & consumer & Sensors Airflow (phase 2) \\ \hline
+\texttt{pipeline\_metrics} & consumer, batch & métriques DataOps (phase 4) \\ \hline
+\end{tabular}
+\caption{Tables PostgreSQL de la phase 1}
+\label{tab:phase1-tables}
+\end{table}
+
+\subsection{Simulation des capteurs}
+Six capteurs sont placés dans la région d'Agadir, dans trois types de zones (industrielle, trafic, résidentielle)
+qui ont chacune un niveau de pollution moyen différent. Les mesures suivent un cycle journalier : pics de NO$_2$ et de
+particules vers 8\,h et 19\,h (trafic), ozone et température plus élevés l'après-midi.
+
+Le simulateur injecte des anomalies avec une probabilité configurable : pic soudain, valeur impossible,
+valeur manquante, incohérence PM2.5~>~PM10, capteur bloqué et capteur silencieux. Chaque anomalie injectée est
+enregistrée dans \texttt{ground\_truth\_anomalies} et jamais dans le message Kafka, comme pour un vrai capteur.
+Cette vérité terrain sert à évaluer les règles et de labels pour la classification supervisée de la phase~3.
+
+Deux modes sont disponibles : temps réel (une mesure toutes les deux secondes) et historique
+(\texttt{--backfill-days 30}, une mesure toutes les cinq minutes avec des horodatages passés).
+
+\subsection{Validation et règles d'anomalies}
+Chaque message est validé : champs et types, capteur connu, horodatage non futur, plages physiques et cohérence
+PM2.5~$\leq$~PM10. Les mesures invalides sont conservées avec la liste de leurs erreurs, ce qui permet de calculer des
+métriques de qualité. Le tableau~\ref{tab:phase1-regles} résume les règles d'anomalies.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|p{7.5cm}|}
+\hline
+\textbf{Catégorie} & \textbf{Type} & \textbf{Règle} \\ \hline
+pollution & seuil dépassé & PM2.5~>~75, PM10~>~150, NO$_2$~>~200, O$_3$~>~180~µg/m$^3$ \\ \hline
+pollution & pic soudain & valeur~>~3~fois la moyenne glissante sur 1\,h \\ \hline
+panne & valeur impossible & hors plage physique \\ \hline
+panne & valeur manquante & mesure absente \\ \hline
+panne & incohérence PM & PM2.5~>~PM10 \\ \hline
+panne & capteur bloqué & mêmes six valeurs trois fois de suite \\ \hline
+panne & capteur silencieux & intervalle~>~max(20\,s, 5~fois l'intervalle habituel) \\ \hline
+\end{tabular}
+\caption{Règles de détection d'anomalies}
+\label{tab:phase1-regles}
+\end{table}
+
+\subsection{Choix techniques}
+\begin{itemize}
+  \item \textbf{Consumer Python plutôt que Spark} : Spark Structured Streaming demande 2 à 4~Go de mémoire
+        supplémentaires ; le volume de données (quelques messages par seconde) ne le justifie pas sur des postes
+        de 8~Go.
+  \item \textbf{Garantie au moins une fois} : l'offset Kafka est validé seulement après la transaction PostgreSQL.
+        En cas de relecture, la clé primaire (\texttt{sensor\_id}, \texttt{event\_ts}) évite les doublons.
+  \item \textbf{Traitement par lots} : jusqu'à 500 messages par transaction, ce qui donne un débit élevé sans
+        dégrader la latence en temps réel.
+  \item \textbf{Batch idempotent} : \texttt{ON CONFLICT DO UPDATE} permet au DAG de backfill de rejouer une journée
+        sans créer de doublons.
+  \item \textbf{Interface avec Airflow} : le consumer met à jour un battement de cœur (\texttt{stream\_progress})
+        toutes les 15~secondes, que les Sensors de la phase~2 interrogent pour savoir si le streaming a terminé une
+        période.
+\end{itemize}
+
+\subsection{Résultats}
+Les mesures ont été obtenues sur 30~jours d'historique simulé (47\,274 messages) suivis de 90~secondes de temps réel.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|r|}
+\hline
+\textbf{Indicateur} & \textbf{Valeur} \\ \hline
+Mesures traitées & 47\,525 \\ \hline
+Mesures valides & 98,5\,\% \\ \hline
+Précision de la détection & 0,933 \\ \hline
+Rappel de la détection & 0,868 \\ \hline
+F1 & 0,900 \\ \hline
+Latence moyenne capteur $\rightarrow$ PostgreSQL (temps réel) & 580~ms \\ \hline
+Latence p95 & 1\,037~ms \\ \hline
+Débit maximal du consumer & 731~messages/s \\ \hline
+Durée moyenne du batch quotidien & 23~ms \\ \hline
+\end{tabular}
+\caption{Résultats de la phase 1}
+\label{tab:phase1-resultats}
+\end{table}
+
+Les pannes franches (valeur impossible, valeur manquante, incohérence PM) sont détectées à 100\,\%, les pics
+soudains et les capteurs silencieux à 99,5\,\%. Le rappel des capteurs bloqués est de 81,9\,\% : la règle exige trois
+mesures identiques, donc les deux premières mesures d'un épisode ne peuvent pas être distinguées d'une mesure
+normale. Les faux positifs viennent surtout des règles de pollution, déclenchées juste après un pic ou par des niveaux
+élevés aux heures de pointe en zone industrielle.
+
+\subsection{Limites et améliorations}
+\begin{itemize}
+  \item Un seul broker Kafka, sans réplication : en production, trois brokers et un facteur de réplication de~3.
+  \item L'état du détecteur (dernière mesure, intervalle habituel) est en mémoire et perdu au redémarrage.
+  \item Les seuils sont fixes : un modèle de Machine Learning (phase~3) pourrait détecter des dérives lentes.
+  \item Passage à Spark Structured Streaming si le nombre de capteurs augmente fortement.
+\end{itemize}

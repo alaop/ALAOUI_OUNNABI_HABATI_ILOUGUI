@@ -1,3 +1,5 @@
+import os
+
 
 import time
 
@@ -12,14 +14,19 @@ class KafkaStreamCompletionSensor(BaseSensorOperator):
         self,
         topic: str,
         inactivity_timeout: int = 30,
-        bootstrap_servers: str = "kafka:9092",
+        bootstrap_servers: str | None = None,
         **kwargs
     ):
         super().__init__(**kwargs)
 
         self.topic = topic
         self.inactivity_timeout = inactivity_timeout
-        self.bootstrap_servers = bootstrap_servers
+        self.bootstrap_servers = (
+            bootstrap_servers
+            or os.getenv("KAFKA_BOOTSTRAP_SERVERS")
+            or os.getenv("KAFKA_BOOTSTRAP")
+            or "kafka:9092"
+        )
 
         self.last_message_time = None
         self.consumer = None

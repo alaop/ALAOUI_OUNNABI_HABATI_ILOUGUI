@@ -1,3 +1,5 @@
+import os
+
 from airflow.sensors.base import BaseSensorOperator
 from airflow.utils.context import Context
 from kafka import KafkaConsumer
@@ -8,12 +10,17 @@ class KafkaAvailabilitySensor(BaseSensorOperator):
     def __init__(
         self,
         topic: str,
-        bootstrap_servers: str = "kafka:9092",
+        bootstrap_servers: str | None = None,
         **kwargs
     ):
         super().__init__(**kwargs)
         self.topic = topic
-        self.bootstrap_servers = bootstrap_servers
+        self.bootstrap_servers = (
+            bootstrap_servers
+            or os.getenv("KAFKA_BOOTSTRAP_SERVERS")
+            or os.getenv("KAFKA_BOOTSTRAP")
+            or "kafka:9092"
+        )
 
     def poke(self, context: Context) -> bool:
 

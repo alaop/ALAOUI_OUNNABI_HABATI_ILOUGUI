@@ -1,55 +1,126 @@
+"""Producteur Kafka pour la simulation complementaire."""
 
+import argparse
 import json
+import os
 import time
 
-from kafka import KafkaProducer
 from simulator.sensor_simulator import (
-    generate_sensor_data,
-    SENSORS
+    SENSOR_IDS,
+    SensorSimulator,
 )
 
-# 1. Connect to Kafka
-producer = KafkaProducer(
-    bootstrap_servers=["localhost:29092"],
 
-    # Convert Python dictionary to JSON
-    value_serializer=lambda value: json.dumps(value).encode("utf-8"),
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description="Simulation complementaire Kafka."
+    )
 
-    acks="all",
-    retries=5
-)
+    parser.add_argument(
+        "--broker",
+        default=os.getenv(
+            "KAFKA_BOOTSTRAP_SERVERS",
+            "127.0.0.1:9092",
+        ),
+    )
 
-print("Kafka Producer connected successfully!")
+    parser.add_argument(
+        "--cycles",
+        type=int,
+        default=10,
+    )
 
-try:
-    while True:
+    parser.add_argument(
+        "--interval",
+        type=float,
+        default=1.0,
+    )
 
-        for sensor_id in SENSORS:
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+    )
 
-            # 2. Generate sensor data
-            data = generate_sensor_data(sensor_id)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+    )
 
-            # 3. Send data to Kafka
-            future = producer.send(
-                "raw_data",
-                value=data
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.cycles <= 0:
+        parser.error("Le nombre de cycles doit etre positif.")
+
+    if not 0 <= args.interval < float("inf"):
+        parser.error("Intervalle invalide.")
+
+    simulator = SensorSimulator(args.seed)
+    producer = None
+    count = 0
+
+    if not args.dry_run:
+
+        if os.getenv(
+            "DATAMLOPS_ENABLE_COMPLEMENTARY_PRODUCER"
+        ) != "1":
+            parser.error(
+                "Producteur complementaire desactive."
             )
 
-            # 4. Wait for confirmation
-            metadata = future.get(timeout=10)
+        from kafka import KafkaProducer
 
-            print(
-                f"Sent {sensor_id} | "
-                f"Topic: {metadata.topic} | "
-                f"Partition: {metadata.partition} | "
-                f"Offset: {metadata.offset}"
-            )
+        producer = KafkaProducer(
+            bootstrap_servers=args.broker,
+            acks="all",
+            retries=3,
+            key_serializer=lambda value: value.encode(
+                "utf-8"
+            ),
+            value_serializer=lambda value: json.dumps(
+                value,
+                allow_nan=False,
+            ).encode("utf-8"),
+        )
 
-        producer.flush()
-        time.sleep(2)
+    try:
+        for cycle in range(args.cycles):
 
-except KeyboardInterrupt:
-    print("\nProducer stopped!")
+            for sensor_id in SENSOR_IDS:
 
-finally:
-    producer.close()
+                record = simulator.generate(sensor_id)
+
+                if producer is None:
+                    print(
+                        json.dumps(
+                            record,
+                            allow_nan=False,
+                        )
+                    )
+
+                else:
+                    producer.send(
+                        "raw_data",
+                        key=sensor_id,
+                        value=record,
+                    ).get(timeout=10)
+
+                count += 1
+
+            if cycle + 1 < args.cycles:
+                time.sleep(args.interval)
+
+    finally:
+        if producer is not None:
+            producer.close(timeout=10)
+
+    return count
+
+
+if __name__ == "__main__":
+    main()

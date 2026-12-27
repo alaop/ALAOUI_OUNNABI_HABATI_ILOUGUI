@@ -1,4 +1,4 @@
-﻿
+
 import json
 import os
 from datetime import datetime, timezone
@@ -180,12 +180,12 @@ def insert_anomalies(cursor, result, event_ts):
             (
                 result["sensor_id"],
                 event_ts,
-                "air_quality",
+                "pollution",
                 reason,
                 "pm2_5",
                 measurements["pm2_5"],
                 100,
-                "high",
+                "elevee",
                 result["sensor_id"],
                 event_ts,
                 reason,
@@ -194,6 +194,13 @@ def insert_anomalies(cursor, result, event_ts):
 
 
 def run_batch(batch_size=BATCH_SIZE, bootstrap_servers=None):
+    # Le traitement historique reste assure par le consumer Phase 1.
+    # Ce batch alternatif ne doit etre active que dans un environnement dedie.
+    if os.getenv("DATAMLOPS_ENABLE_LEGACY_BATCH") != "1":
+        raise RuntimeError(
+            "Batch alternatif desactive : utiliser le consumer Phase 1."
+        )
+
     kafka_servers = bootstrap_servers or os.getenv(
         "KAFKA_BOOTSTRAP_SERVERS",
         os.getenv("KAFKA_BOOTSTRAP", "kafka:9092"),
