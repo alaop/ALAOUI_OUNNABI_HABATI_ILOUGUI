@@ -8,6 +8,7 @@ import psycopg2
 
 from airflow import DAG
 from airflow.exceptions import AirflowException
+from dataops_schedule_support import notify_task_failure, daily_run_conf, is_scheduled_run
 
 from dataops_mlops_contract import (
     database_fingerprint,
@@ -70,7 +71,11 @@ def resolve_interval(conf):
 def verify_processing_completeness(**context):
     """Controle les donnees deja traitees par le consumer Phase 1."""
 
-    conf = context["dag_run"].conf or {}
+    return verify_day(daily_run_conf(context))
+
+
+def verify_day(conf):
+    """Controle commun des journees quotidiennes et de backfill."""
 
     day, start, end = resolve_interval(conf)
 
@@ -163,11 +168,16 @@ def verify_processing_completeness(**context):
 def aggregate_daily_data(**context):
     """Reutilise le traitement quotidien existant."""
 
-    from streaming.daily_batch import run_daily_aggregation
-
     readiness = context["ti"].xcom_pull(
         task_ids="verify_processing_completeness"
     )
+
+    return aggregate_verified_day(readiness)
+
+
+def aggregate_verified_day(readiness):
+    """Agregation partagee, serialisee entre les DAGs DataOps."""
+    from streaming.daily_batch import run_daily_aggregation
 
     if not isinstance(readiness, dict):
         raise AirflowException("Controle prealable absent.")
@@ -180,6 +190,13 @@ def aggregate_daily_data(**context):
     connection = get_connection()
 
     try:
+        # Verrou de session: survit aux commits internes de daily_batch.
+        # Commun aux deux DAGs, libere par la fermeture de la connexion.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_try_advisory_lock(1346653260, 1)")
+            if not cursor.fetchone()[0]:
+                raise AirflowException("Agregation DataOps deja en cours.")
+
         result = run_daily_aggregation(
             day,
             conn=connection,
@@ -412,7 +429,7 @@ def validate_dataops_results(**context):
         aggregation,
     )
 
-    conf = context["dag_run"].conf or {}
+    conf = daily_run_conf(context)
 
     requested = conf.get("trigger_mlops", False)
 
@@ -518,6 +535,9 @@ def validate_dataops_results(**context):
 def should_trigger_mlops(**context):
     """Verifie les protections avant le declenchement."""
 
+    if is_scheduled_run(context):
+        return False
+
     result = context["ti"].xcom_pull(
         task_ids="validate_dataops_results"
     )
@@ -565,7 +585,7 @@ with DAG(
     start_date=pendulum.datetime(
         2026, 12, 1, tz="UTC"
     ),
-    schedule=None,
+    schedule="0 2 * * *",
     render_template_as_native_obj=True,
     catchup=False,
     max_active_runs=1,
@@ -574,6 +594,7 @@ with DAG(
         "owner": "dataops-team",
         "retries": 1,
         "retry_delay": timedelta(minutes=2),
+        "on_failure_callback": notify_task_failure,
     },
     tags=["dataops", "air-quality"],
 ) as dag:
