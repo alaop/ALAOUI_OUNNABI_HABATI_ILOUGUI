@@ -30,8 +30,86 @@ La validation a utilisé une VM de 8 Gio et MLflow avec une limite de 2 Gio pres
 
 
 
-## Phase 3 —
+## Phase 3 — Machine Learning et MLOps
 
+**Responsable : Mohamed HABATI**
+
+Cette phase détecte les anomalies de la qualité de l'air à partir des mesures traitées par DataOps.
+
+### Fonctionnalités réalisées
+
+| Composant | Fonctionnalité |
+|---|---|
+| Extraction | Récupération des données PostgreSQL |
+| Préparation | Nettoyage, sélection des variables et séparation des jeux de données |
+| Entraînement | Comparaison de neuf configurations expérimentales |
+| Évaluation | Analyse des performances et optimisation du seuil |
+| MLflow Tracking | Traçabilité des expériences et artefacts |
+| Model Registry | Versionnement du modèle Production |
+| FastAPI | API de prédiction |
+| Apache Airflow | Orchestration et intégration contrôlée DataOps–MLOps |
+
+### Architecture fonctionnelle
+
+```text
+PostgreSQL → Extraction et préparation
+           → Entraînement et évaluation
+           → MLflow Tracking / Model Registry
+           → Production V1 → FastAPI → Monitoring (Phase 4)
+```
+
+### Modèle retenu
+
+| Indicateur | Résultat |
+|---|---:|
+| Algorithme | Random Forest |
+| Variables d'entrée | 6 |
+| Version | Production V1 |
+| Seuil de décision | 0.28 |
+| Mesures du dataset principal | 19 053 |
+| Mesures historiques disponibles | 19 687 |
+| Accuracy — Test | 94,86 % |
+| Precision — Test | 93,55 % |
+| Recall — Test | 28,86 % |
+| F1-score — Test | 44,11 % |
+| ROC-AUC — Test | 66,20 % |
+
+Les variables sont PM2.5, PM10, NO2, O3, la température et l'humidité.
+La précision élevée indique une faible proportion de fausses alertes parmi les prédictions positives. Le rappel limité indique que le modèle ne détecte qu'une partie des anomalies réelles du jeu de test.
+
+### Validation technique
+
+| Contrôle | Résultat |
+|---|---:|
+| Tests distincts cumulés ML/MLOps et intégration | 1 128 |
+| Tâches du pipeline ML | 6/6 |
+| Tâches de l'intégration DataOps–MLOps | 11/11 |
+| Runs MLflow expérimentaux validés | 9/9 |
+| Prédictions HTTP valides | 15/15 |
+| Requêtes invalides rejetées | 4/4 |
+| Équivalence des décisions au seuil optimisé | 15/15 |
+
+Les 1 128 tests constituent un bilan cumulé, et non une exécution unique après fusion finale.
+
+### Documentation technique
+
+- [Architecture ML et MLOps](docs/architecture-mlops.md)
+- [Contrat de données ML](docs/contrat-donnees-ml.md)
+- [Extraction PostgreSQL](docs/extraction-postgresql-ml.md)
+- [Préparation du dataset](docs/preparation-dataset-ml.md)
+- [Entraînement des modèles](docs/entrainement-modeles-ml.md)
+- [Évaluation des modèles](docs/evaluation-modeles-ml.md)
+- [MLflow Tracking](docs/mlflow-tracking.md)
+- [MLflow Model Registry](docs/mlflow-registry.md)
+- [Déploiement FastAPI](docs/fastapi-deployment.md)
+- [Orchestration MLOps](docs/orchestration-mlops.md)
+- [Intégration DataOps–MLOps](docs/integration-dataops-mlops.md)
+
+### Livraison et limites
+
+La livraison `v0.3.0-mlops` fournit les ressources de restauration des données historiques et du modèle existant. La restauration PostgreSQL et MLflow et le chargement de Production V1 ont été vérifiés sans réentraînement.
+
+Les données sont simulées et le rappel reste limité. Aucun entraînement ni promotion automatique en production. Le démarrage simultané de tous les services via Docker Compose reste à valider. Les résultats ne constituent pas une validation en conditions réelles de production.
 
 ## Phase 4 — Catalogue et Monitoring
 
