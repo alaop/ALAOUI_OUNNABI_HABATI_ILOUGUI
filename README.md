@@ -26,7 +26,17 @@ Voir [la documentation technique](docs/integration-dataops-mlops.md) pour les in
 
 La validation a utilisé une VM de 8 Gio et MLflow avec une limite de 2 Gio presque saturée. Le scénario combine Scheduler et CLI Airflow en réseau hôte ; le démarrage complet via Compose reste à vérifier. Le déclenchement MLOps reste désactivé par défaut. Ne pas versionner les secrets ni les artefacts volumineux.
 
-## Phase 2 —
+## Phase 2 — Orchestration DataOps avec Apache Airflow
+
+La phase 2 coordonne le traitement quotidien des mesures et la validation des résultats. Les contributions initiales comprennent les capteurs Kafka, le traitement par lots et la configuration Airflow.
+
+La version intégrée conserve le consumer Phase 1 comme référence et utilise PostgreSQL pour vérifier la correspondance des mesures brutes et traitées avant agrégation. Le DAG quotidien est planifié à 02:00 UTC, sans rattrapage automatique. Un DAG distinct permet le backfill explicite. Le déclenchement MLOps reste désactivé par défaut et les alertes Slack sont optionnelles.
+
+- [Livraison historique de la Phase 2](docs/PHASE2_DELIVERY.md)
+- [Planification, backfill et alertes](docs/planification-backfill-alertes.md)
+- [Intégration DataOps–MLOps](docs/integration-dataops-mlops.md)
+
+Le document historique décrit la configuration initiale, non la configuration intégrée de référence. La livraison réelle des alertes Slack et le démarrage simultané via Compose restent à vérifier.
 
 
 
